@@ -8,6 +8,7 @@ import { MoonPhase, moonPhasesBetween } from '../../core/moon';
 import { PlannerStore } from '../../core/planner-store';
 import { PreferencesService } from '../../core/preferences';
 import { ScreenService } from '../../core/screen';
+import { markEmoji, marksOn, sprintOn } from '../../core/sprints';
 import { EventChip } from '../event-chip/event-chip';
 
 /** Cómo se reparten las actividades de un día: junto al número y debajo. */
@@ -21,6 +22,18 @@ interface DayLayout {
 const BESIDE_FROM = 1;
 /** Cuántas caben junto al número (apiladas a la altura del número). */
 const BESIDE_MAX = 2;
+
+/** Cómo se dibuja un día dentro de su sprint: color y en qué lados va el contorno. */
+interface SprintCell {
+  number: number;
+  color: string;
+  top: boolean;
+  right: boolean;
+  bottom: boolean;
+  left: boolean;
+  /** Muestra la etiqueta "Sprint N" (primer día del sprint o primer día visible). */
+  label: boolean;
+}
 
 export interface HighlightChange {
   key: string;
@@ -41,6 +54,8 @@ export class MonthGrid {
 
   readonly daySelected = output<string>();
   readonly highlightChange = output<HighlightChange>();
+  /** Se tocó la etiqueta de un sprint. */
+  readonly sprintSelected = output<number>();
 
   protected readonly store = inject(PlannerStore);
   protected readonly weekdays = weekdays;
@@ -59,6 +74,49 @@ export class MonthGrid {
     const last = weeks.at(-1);
     return weeks.length && last ? moonPhasesBetween(weeks[0][0], last[last.length - 1]) : null;
   });
+
+  /**
+   * Contorno de los sprints: cada día lleva borde solo en los lados donde el vecino es de otro
+   * sprint (o en el borde de la cuadrícula), así cada sprint queda encerrado como una sola figura.
+   */
+  protected readonly sprintCells = computed(() => {
+    const data = this.store.sprints();
+    const cells = new Map<string, SprintCell>();
+    if (!data?.settings.enabled) return cells;
+    const weeks = this.weeks();
+    const numberOf = (w: number, d: number) =>
+      w < 0 || w >= weeks.length || d < 0 || d > 6 ? null : (sprintOn(data, weeks[w][d])?.number ?? null);
+    weeks.forEach((week, w) =>
+      week.forEach((day, d) => {
+        const sprint = sprintOn(data, day);
+        if (!sprint) return;
+        const n = sprint.number;
+        cells.set(day, {
+          number: n,
+          color: sprint.color,
+          top: numberOf(w - 1, d) !== n,
+          bottom: numberOf(w + 1, d) !== n,
+          left: d === 0 || numberOf(w, d - 1) !== n,
+          right: d === 6 || numberOf(w, d + 1) !== n,
+          label: day === sprint.start || (w === 0 && d === 0),
+        });
+      }),
+    );
+    return cells;
+  });
+
+  /** Hitos, vacaciones… de ese día (solo con los sprints visibles). */
+  protected sprintMarks(day: string) {
+    const data = this.store.sprints();
+    return data?.settings.enabled ? marksOn(data, day) : [];
+  }
+
+  protected readonly markEmoji = markEmoji;
+
+  protected openSprint(e: Event, n: number): void {
+    e.stopPropagation();
+    this.sprintSelected.emit(n);
+  }
 
   protected moonLabel(phase: MoonPhase): string {
     return `${phase.name} · ${phase.at.toLocaleTimeString(locale(), { hour: 'numeric', minute: '2-digit' })}`;

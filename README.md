@@ -38,6 +38,11 @@ el lápiz de la tablet o el mouse.
 - **Frase del día**: 103 frases (Séneca, Marco Aurelio, Cervantes, Thoreau…), una distinta cada día; un toque la muestra completa.
 - **Exportar** (menú ☰ → Exportar): a **.ics** para Google Calendar, Outlook o el celular (con repeticiones,
   fecha de fin y recordatorios) o a **Excel (.csv)**; el mes, el año o todas, con el filtro de categorías.
+- **Sprints** (menú ☰ → 🏃 Sprints, se activan y desactivan con el interruptor): se configuran con la duración
+  y un sprint conocido (número y día de inicio) y se calculan todos los demás. En el mes cada sprint queda
+  **encerrado con un contorno de color** (los colores se turnan para que dos sprints seguidos no se confundan)
+  y su etiqueta abre la ficha del sprint: notas, color propio e **hitos, vacaciones, cierres de Q y salidas a
+  producción** (con fecha o rango), que también se ven en los días. La vista del día muestra "Sprint 65 · día 10/14".
 - **Español e inglés** (menú ☰ → Idioma, o ES | EN en las páginas sin sesión): cambia al instante toda la
   interfaz, fechas, festivos, frases del día y correos de Firebase. Se guarda por dispositivo; por defecto
   español. Los documentos legales quedan en español (versión vinculante) con un aviso en inglés.

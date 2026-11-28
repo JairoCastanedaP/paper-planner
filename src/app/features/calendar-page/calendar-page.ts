@@ -27,6 +27,7 @@ import { ConsentDialog } from '../consent-dialog/consent-dialog';
 import { DayPanel } from '../day-panel/day-panel';
 import { DayView } from '../day-view/day-view';
 import { ExportDialog } from '../export-dialog/export-dialog';
+import { SprintDialog } from '../sprint-dialog/sprint-dialog';
 import { FilterBar } from '../filter-bar/filter-bar';
 import { MonthGoals } from '../month-goals/month-goals';
 import { HighlightChange, MonthGrid } from '../month-grid/month-grid';
@@ -44,6 +45,7 @@ type View = 'month' | 'year' | 'day';
   imports: [
     MonthGrid,
     ExportDialog,
+    SprintDialog,
     MonthGoals,
     DayPanel,
     DayView,
@@ -98,6 +100,14 @@ export class CalendarPage {
   protected readonly needsConsent = signal(false);
   protected readonly categoriesOpen = signal(false);
   protected readonly exportOpen = signal(false);
+  /** Ventana de sprints abierta (con el sprint a mostrar; null = el de hoy). */
+  protected readonly sprintOpen = signal<{ number: number | null } | null>(null);
+
+  /** Menú → Sprints: la primera vez pide configurarlos; después los muestra u oculta. */
+  protected toggleSprints(): void {
+    if (!this.store.sprints()) this.sprintOpen.set({ number: null });
+    else this.store.setSprintsVisible(!this.store.sprintsVisible());
+  }
   protected readonly searchOpen = signal(false);
   /** Categorías filtradas (vacío = todas). */
   protected readonly filter = signal<string[]>([]);
@@ -380,6 +390,7 @@ export class CalendarPage {
       this.needsConsent() ||
       this.categoriesOpen() ||
       this.exportOpen() ||
+      this.sprintOpen() ||
       this.searchOpen() ||
       this.tour.step() ||
       this.reminders.due().length;

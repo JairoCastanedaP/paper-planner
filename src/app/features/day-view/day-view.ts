@@ -9,6 +9,7 @@ import { DayDetail } from '../day-detail/day-detail';
 import { EventChip } from '../event-chip/event-chip';
 import { HighlightChange } from '../month-grid/month-grid';
 import { locale, tx } from '../../core/i18n';
+import { dayOfSprint, markEmoji, marksOn, sprintOn } from '../../core/sprints';
 
 interface HourRow {
   hour: number;
@@ -43,6 +44,15 @@ export class DayView {
     this.prefs.showMoon() ? moonPhasesBetween(this.date(), this.date()).get(this.date()) : undefined,
   );
   protected readonly image = computed(() => this.store.dayImage(this.date()));
+  /** Sprint del día (solo si los sprints están visibles), con qué día del sprint es. */
+  protected readonly sprint = computed(() => {
+    const data = this.store.sprints();
+    const sprint = data?.settings.enabled ? sprintOn(data, this.date()) : null;
+    return sprint && data
+      ? { ...sprint, day: dayOfSprint(sprint, this.date()), length: data.settings.length, marks: marksOn(data, this.date()) }
+      : null;
+  });
+  protected readonly markEmoji = markEmoji;
 
   private readonly occurrences = computed(() => {
     const filter = this.filter();

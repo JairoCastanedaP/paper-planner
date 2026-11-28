@@ -4,7 +4,7 @@ import { tx } from './i18n';
 import { newId } from './ids';
 import { createEmptyData } from './categories';
 import { Commemoration, builtInCommemorationsOn } from './commemorations';
-import { Category, MonthGoal, Occurrence, PlannerData, PlannerEvent, SpecialDay } from './models';
+import { Category, MonthGoal, Occurrence, PlannerData, PlannerEvent, SpecialDay, SprintInfo, SprintMark, SprintSettings } from './models';
 import { CloudPlannerStorage, LocalPlannerStorage } from './planner-storage';
 import { createDemoData } from './demo-data';
 import { ThemeService } from './themes';
@@ -73,6 +73,11 @@ export class PlannerStore {
   readonly events = computed(() => this.state().events);
   readonly goals = computed(() => this.state().goals);
   /** Se están viendo los datos de ejemplo. */
+  /** Sprints de trabajo (null si nunca se configuraron). */
+  readonly sprints = computed(() => this.state().sprints ?? null);
+  /** Los sprints se dibujan en el calendario. */
+  readonly sprintsVisible = computed(() => !!this.state().sprints?.settings.enabled);
+
   readonly isDemo = computed(() => !!this.state().demo);
 
   /** true si el último guardado falló. */
@@ -379,6 +384,41 @@ export class PlannerStore {
     this.commit(
       (s) => ({ ...s, specialDays: (s.specialDays ?? []).filter((d) => d.id !== id) }),
       tx(`Se eliminó "${name}"`, `"${name}" was deleted`),
+    );
+  }
+
+  // ── Sprints ──────────────────────────────────────────────
+
+  /** Configura (o reajusta) los sprints. Las notas y marcas se conservan. */
+  saveSprintSettings(settings: SprintSettings): void {
+    this.commit((s) => ({ ...s, sprints: { info: [], marks: [], ...s.sprints, settings } }));
+  }
+
+  /** Muestra u oculta los sprints sin perder nada. */
+  setSprintsVisible(on: boolean): void {
+    const current = this.state().sprints;
+    if (current) this.saveSprintSettings({ ...current.settings, enabled: on });
+  }
+
+  /** Notas y color de un sprint (se borra la entrada si queda vacía). */
+  saveSprintInfo(info: SprintInfo): void {
+    this.commit((s) => {
+      if (!s.sprints) return s;
+      const others = s.sprints.info.filter((i) => i.number !== info.number);
+      const empty = !info.notes?.trim() && !info.color;
+      return { ...s, sprints: { ...s.sprints, info: empty ? others : [...others, info] } };
+    });
+  }
+
+  saveSprintMark(mark: SprintMark): void {
+    this.commit((s) => (s.sprints ? { ...s, sprints: { ...s.sprints, marks: upsert(s.sprints.marks, mark) } } : s));
+  }
+
+  deleteSprintMark(id: string): void {
+    const text = this.state().sprints?.marks.find((m) => m.id === id)?.text ?? '';
+    this.commit(
+      (s) => (s.sprints ? { ...s, sprints: { ...s.sprints, marks: s.sprints.marks.filter((m) => m.id !== id) } } : s),
+      tx(`Se eliminó "${text}"`, `"${text}" was deleted`),
     );
   }
 
