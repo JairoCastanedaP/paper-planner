@@ -1,0 +1,247 @@
+.backdrop {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  background: rgb(0 0 0 / 40%);
+}
+
+.dialog {
+  position: fixed;
+  z-index: 21;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  overflow-y: auto;
+  width: min(540px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  transform: translate(-50%, -50%);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+h2 {
+  margin: 0;
+  color: var(--red);
+  font-family: var(--display);
+  font-size: 1.3rem;
+  text-transform: uppercase;
+}
+
+h3 {
+  margin: 4px 0 0;
+  font-family: var(--display);
+  font-size: 0.95rem;
+  text-transform: uppercase;
+}
+
+.close {
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+label {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+
+  small {
+    font-weight: 400;
+  }
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.grow {
+  min-width: 160px;
+  flex: 1;
+}
+
+.setup {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.help,
+.preview {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.preview {
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.toggle {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+  color: var(--ink);
+  font-size: 0.95rem;
+
+  input {
+    width: 20px;
+    height: 20px;
+    accent-color: var(--red);
+  }
+}
+
+// La ficha del sprint lleva el mismo contorno de color que en el calendario.
+.sprint {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border: 3px solid var(--sprint);
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--sprint) 6%, var(--card));
+}
+
+.nav {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.name {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+
+  strong {
+    color: var(--sprint);
+    font-family: var(--display);
+    font-size: 1.3rem;
+    text-transform: uppercase;
+  }
+
+  small {
+    color: var(--muted);
+  }
+}
+
+.round {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  padding: 0;
+  border-radius: 50%;
+  font-size: 1.2rem;
+}
+
+.colors {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.auto {
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+
+  &.on {
+    border-color: var(--line);
+    background: var(--line);
+    color: var(--on-line);
+  }
+}
+
+.swatch {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+
+  &.on {
+    border-color: var(--ink);
+    box-shadow: 0 0 0 2px var(--card) inset;
+  }
+}
+
+.marks {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .text {
+    min-width: 0;
+    flex: 1;
+  }
+
+  small {
+    color: var(--muted);
+    white-space: nowrap;
+  }
+}
+
+.icon-btn {
+  padding: 0 4px;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  font-size: 1.1rem;
+  line-height: 1;
+}
+
+.add {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.link {
+  align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--red);
+  font-size: 0.88rem;
+  font-weight: 600;
+}

@@ -16,6 +16,8 @@
         @let image = inMonth(day) ? store.dayImage(day) : undefined;
         @let specials = store.commemorationsOn(day);
         @let parts = layout(occurrences, holiday);
+        @let sprint = sprintCells().get(day);
+        @let marks = sprintMarks(day);
         <div
           class="cell"
           role="gridcell"
@@ -26,6 +28,12 @@
           [class.holiday]="holiday"
           [class.with-image]="image"
           [style.--bg]="image ? 'url(' + image + ')' : null"
+          [class.in-sprint]="sprint"
+          [class.s-top]="sprint?.top"
+          [class.s-right]="sprint?.right"
+          [class.s-bottom]="sprint?.bottom"
+          [class.s-left]="sprint?.left"
+          [style.--sprint]="sprint?.color"
           [attr.aria-label]="holiday ? day + tx(', festivo: ', ', holiday: ') + holiday : day"
           (click)="daySelected.emit(day)"
           (keydown.enter)="daySelected.emit(day)"
@@ -56,6 +64,18 @@
               </span>
             }
           </div>
+          @if (sprint?.label) {
+            <button type="button" class="sprint-tag" (click)="openSprint($event, sprint!.number)" [attr.aria-label]="'Sprint ' + sprint!.number">
+              Sprint {{ sprint!.number }}
+            </button>
+          }
+          @if (marks.length) {
+            <div class="marks">
+              @for (m of marks; track m.id) {
+                <span class="mark" [attr.title]="m.text">{{ markEmoji(m.kind) }} {{ m.text }}</span>
+              }
+            </div>
+          }
           <div class="chips">
             @for (o of parts.below; track o.key) {
               <app-event-chip

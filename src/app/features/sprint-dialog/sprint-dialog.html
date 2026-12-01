@@ -1,0 +1,139 @@
+<div class="backdrop" (click)="closed.emit()"></div>
+
+<section class="dialog" role="dialog" aria-modal="true" aria-labelledby="sprint-title">
+  <header>
+    <h2 id="sprint-title">🏃 Sprints</h2>
+    <button type="button" class="close" (click)="closed.emit()" [attr.aria-label]="tx('Cerrar', 'Close')">×</button>
+  </header>
+
+  @if (configuring()) {
+    <form class="setup" (ngSubmit)="saveSetup()">
+      <p class="help">
+        {{ tx('Cuéntame cómo son los sprints donde trabajas. Con un sprint que conozcas se calculan todos los demás: cada uno empieza justo cuando termina el anterior.', 'Tell me how sprints work where you work. From one sprint you know, all the others are calculated: each one starts right when the previous one ends.') }}
+      </p>
+      <label>
+        {{ tx('¿Cuántos días dura cada sprint?', 'How many days does each sprint last?') }}
+        <input type="number" name="length" min="1" max="120" [(ngModel)]="setup.length" required />
+        <small>{{ tx('14 días = dos semanas, contando fines de semana.', '14 days = two weeks, weekends included.') }}</small>
+      </label>
+      <div class="row">
+        <label>
+          {{ tx('Número de un sprint', 'Number of a sprint') }}
+          <input type="number" name="number" min="1" [(ngModel)]="setup.number" required />
+        </label>
+        <label>
+          {{ tx('Día en que empezó', 'Day it started') }}
+          <input type="date" name="start" [(ngModel)]="setup.start" required />
+        </label>
+      </div>
+      @if (setupEnd(); as end) {
+        <p class="preview">
+          {{ tx('El sprint', 'Sprint') }} {{ setup.number }} {{ tx('va del', 'runs from') }} {{ short(setup.start) }}
+          {{ tx('al', 'to') }} {{ end }}.
+        </p>
+      }
+      <div class="buttons">
+        @if (store.sprints()) {
+          <button type="button" (click)="configuring.set(false)">{{ tx('Cancelar', 'Cancel') }}</button>
+        } @else {
+          <button type="button" (click)="closed.emit()">{{ tx('Ahora no', 'Not now') }}</button>
+        }
+        <button type="submit" class="primary">{{ tx('Guardar', 'Save') }}</button>
+      </div>
+    </form>
+  } @else if (sprint(); as s) {
+    <label class="toggle">
+      <input type="checkbox" [ngModel]="store.sprintsVisible()" (ngModelChange)="setVisible($event)" />
+      {{ tx('Mostrar los sprints en el calendario', 'Show sprints on the calendar') }}
+    </label>
+
+    <div class="sprint" [style.--sprint]="s.color">
+      <div class="nav">
+        <button type="button" class="round" (click)="go(number() - 1)" [disabled]="number() <= 1" [attr.aria-label]="tx('Sprint anterior', 'Previous sprint')">‹</button>
+        <div class="name">
+          <strong>Sprint {{ s.number }}</strong>
+          <span>{{ short(s.start) }} – {{ short(s.end) }}</span>
+          <small>{{ status() }}</small>
+        </div>
+        <button type="button" class="round" (click)="go(number() + 1)" [attr.aria-label]="tx('Sprint siguiente', 'Next sprint')">›</button>
+      </div>
+
+      <div class="colors" role="radiogroup" [attr.aria-label]="tx('Color del sprint', 'Sprint color')">
+        <button type="button" role="radio" class="auto" [class.on]="!info()?.color" [attr.aria-checked]="!info()?.color" (click)="setColor(undefined)">
+          {{ tx('Automático', 'Automatic') }}
+        </button>
+        @for (c of colors; track c) {
+          <button
+            type="button"
+            role="radio"
+            class="swatch"
+            [style.background]="c"
+            [class.on]="info()?.color === c"
+            [attr.aria-checked]="info()?.color === c"
+            [attr.aria-label]="c"
+            (click)="setColor(c)"
+          ></button>
+        }
+      </div>
+
+      <label class="notes">
+        {{ tx('Notas del sprint', 'Sprint notes') }}
+        <textarea
+          name="notes"
+          rows="3"
+          [(ngModel)]="notes"
+          (change)="saveNotes()"
+          [placeholder]="tx('Objetivo del sprint, compromisos, riesgos…', 'Sprint goal, commitments, risks…')"
+        ></textarea>
+      </label>
+
+      <h3>{{ tx('Hitos, vacaciones y fechas clave', 'Milestones, vacations and key dates') }}</h3>
+      @if (marks().length) {
+        <ul class="marks">
+          @for (m of marks(); track m.id) {
+            <li>
+              <span class="emoji" aria-hidden="true">{{ emoji(m.kind) }}</span>
+              <span class="text">{{ m.text }}</span>
+              <small>{{ markDates(m) }}</small>
+              <button type="button" class="icon-btn" (click)="removeMark(m.id)" [attr.aria-label]="tx('Eliminar ', 'Delete ') + m.text">×</button>
+            </li>
+          }
+        </ul>
+      } @else {
+        <p class="help">{{ tx('Nada todavía en este sprint.', 'Nothing in this sprint yet.') }}</p>
+      }
+
+      <form class="add" (ngSubmit)="addMark()">
+        <div class="row">
+          <select name="kind" [(ngModel)]="draft.kind" [attr.aria-label]="tx('Tipo', 'Type')">
+            @for (k of kinds; track k.kind) {
+              <option [value]="k.kind">{{ k.emoji }} {{ tx(k.es, k.en) }}</option>
+            }
+          </select>
+          <input
+            name="text"
+            class="grow"
+            [(ngModel)]="draft.text"
+            [placeholder]="draft.kind === 'vacation' ? tx('p. ej. Vacaciones de Ana', 'e.g. Ana on vacation') : tx('p. ej. Demo con el cliente', 'e.g. Client demo')"
+            [attr.aria-label]="tx('Descripción', 'Description')"
+          />
+        </div>
+        <div class="row">
+          <label>
+            {{ draft.kind === 'vacation' ? tx('Desde', 'From') : tx('Fecha', 'Date') }}
+            <input type="date" name="date" [(ngModel)]="draft.date" required />
+          </label>
+          <label>
+            {{ tx('Hasta (opcional)', 'Until (optional)') }}
+            <input type="date" name="end" [(ngModel)]="draft.end" [min]="draft.date" />
+          </label>
+          <button type="submit" class="primary" [disabled]="!draft.text.trim()">{{ tx('Agregar', 'Add') }}</button>
+        </div>
+      </form>
+    </div>
+
+    <button type="button" class="link" (click)="startConfiguring()">
+      ⚙️ {{ tx('Ajustar duración o numeración de los sprints', 'Adjust sprint length or numbering') }}
+    </button>
+  }
+</section>

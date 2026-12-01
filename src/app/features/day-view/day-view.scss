@@ -127,3 +127,10 @@ h3 {
     grid-template-columns: minmax(0, 1fr);
   }
 }
+
+// Sprint del día: con el mismo color del contorno en el calendario.
+.badge.sprint {
+  border: 2px solid var(--sprint);
+  background: color-mix(in srgb, var(--sprint) 12%, var(--card));
+  color: var(--ink);
+}

@@ -38,6 +38,7 @@
 }
 
 .cell {
+  position: relative;
   display: flex;
   min-width: 0;
   min-height: 72px;
@@ -250,4 +251,86 @@
   .chips {
     gap: 3px;
   }
+}
+
+// ── Sprints ─────────────────────────────────────────────────
+// El contorno se dibuja con un pseudo-elemento: en los lados donde termina el sprint lleva
+// borde de color; en los demás se estira 1px sobre la línea de la cuadrícula para unirse
+// con el día vecino. Así cada sprint queda encerrado como una sola figura.
+.cell.in-sprint::after {
+  position: absolute;
+  z-index: 1;
+  top: -1px;
+  right: -1px;
+  bottom: -1px;
+  left: -1px;
+  border: 0 solid var(--sprint);
+  content: '';
+  pointer-events: none;
+}
+
+.cell.s-top::after {
+  top: 2px;
+  border-top-width: 3px;
+}
+
+.cell.s-right::after {
+  right: 2px;
+  border-right-width: 3px;
+}
+
+.cell.s-bottom::after {
+  bottom: 2px;
+  border-bottom-width: 3px;
+}
+
+.cell.s-left::after {
+  left: 2px;
+  border-left-width: 3px;
+}
+
+// Etiqueta "Sprint 65" en el primer día del sprint (o el primero visible): abre sus notas.
+.sprint-tag {
+  position: absolute;
+  z-index: 2;
+  right: 6px;
+  bottom: 5px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--sprint);
+  color: #fff;
+  font-family: var(--display);
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  cursor: pointer;
+
+  &:hover:not(:disabled) {
+    background: var(--sprint);
+    filter: brightness(1.1);
+  }
+}
+
+// Hitos, vacaciones, cierres de Q… del sprint, como una nota pegada en el día.
+.marks {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.mark {
+  overflow: hidden;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--sprint, var(--red)) 14%, transparent);
+  color: var(--ink);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.35;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }

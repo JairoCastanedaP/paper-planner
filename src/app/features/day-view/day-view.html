@@ -1,4 +1,4 @@
-@if (image() || holiday() || commemorations().length || isToday() || moon()) {
+@if (image() || holiday() || commemorations().length || isToday() || moon() || sprint()) {
   <section class="hero" [class.with-image]="image()" [style.--bg]="image() ? 'url(' + image() + ')' : null">
     <div class="badges">
       @if (isToday()) {
@@ -6,6 +6,14 @@
       }
       @if (holiday(); as name) {
         <span class="badge holiday">{{ tx('Festivo', 'Holiday') }} · {{ name }}</span>
+      }
+      @if (sprint(); as s) {
+        <span class="badge sprint" [style.--sprint]="s.color">
+          🏃 Sprint {{ s.number }} · {{ tx('día', 'day') }} {{ s.day }}/{{ s.length }}
+        </span>
+        @for (m of s.marks; track m.id) {
+          <span class="badge sprint" [style.--sprint]="s.color">{{ markEmoji(m.kind) }} {{ m.text }}</span>
+        }
       }
       @if (moon(); as m) {
         <span class="badge special">

@@ -81,6 +81,49 @@ export interface PlannerData {
   dayImages?: Record<string, string>;
   /** Días especiales creados por el usuario. */
   specialDays?: SpecialDay[];
+  /** Sprints de trabajo (opcional: solo si el usuario decide manejarlos). */
+  sprints?: SprintData;
+}
+
+/**
+ * Sprints de duración fija. Basta un sprint conocido (número y día de inicio) para calcular
+ * todos los demás: el siguiente empieza justo cuando termina el anterior.
+ */
+export interface SprintSettings {
+  /** Se dibujan en el calendario (se pueden ocultar sin perder nada). */
+  enabled: boolean;
+  /** Días que dura cada sprint (14 = dos semanas). */
+  length: number;
+  /** Un sprint de referencia: su número… */
+  anchorNumber: number;
+  /** …y el día en que empezó (YYYY-MM-DD). */
+  anchorStart: string;
+}
+
+/** Lo que el usuario anota de un sprint en particular. */
+export interface SprintInfo {
+  number: number;
+  notes?: string;
+  /** Color elegido para este sprint (si no, se usa el de la paleta). */
+  color?: string;
+}
+
+export type SprintMarkKind = 'milestone' | 'vacation' | 'quarter' | 'release' | 'other';
+
+/** Hito, vacaciones, cierre de Q… con su fecha (o rango de fechas). */
+export interface SprintMark {
+  id: string;
+  kind: SprintMarkKind;
+  text: string;
+  date: string;
+  /** Último día, para periodos como unas vacaciones. */
+  end?: string;
+}
+
+export interface SprintData {
+  settings: SprintSettings;
+  info: SprintInfo[];
+  marks: SprintMark[];
 }
 
 /** Día conmemorativo propio (p. ej. un aniversario), con su emoji. */

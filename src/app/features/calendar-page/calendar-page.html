@@ -92,6 +92,21 @@
               <button type="button" role="menuitem" (click)="categoriesOpen.set(true)">🏷 {{ tx('Categorías', 'Categories') }}</button>
               <button type="button" role="menuitem" (click)="themesOpen.set(true)">🎨 {{ tx('Temas', 'Themes') }}</button>
               <button type="button" role="menuitem" (click)="exportOpen.set(true)">📤 {{ tx('Exportar', 'Export') }}</button>
+              <button
+                type="button"
+                role="menuitemcheckbox"
+                class="toggle"
+                [attr.aria-checked]="store.sprintsVisible()"
+                (click)="toggleSprints()"
+              >
+                🏃 {{ tx('Sprints', 'Sprints') }}
+                <span class="switch" [class.on]="store.sprintsVisible()" aria-hidden="true"></span>
+              </button>
+              @if (store.sprints()) {
+                <button type="button" role="menuitem" (click)="sprintOpen.set({ number: null })">
+                  📝 {{ tx('Notas e hitos del sprint', 'Sprint notes and milestones') }}
+                </button>
+              }
               <button type="button" role="menuitem" class="lang" (click)="switchLang(); $event.stopPropagation()">
                 🌐 {{ tx('Idioma', 'Language') }}
                 <span class="lang-pill" aria-hidden="true">
@@ -191,6 +206,7 @@
           [occurrencesByDay]="visibleByDay()"
           (daySelected)="selectedDate.set($event)"
           (highlightChange)="onHighlight($event)"
+          (sprintSelected)="sprintOpen.set({ number: $event })"
         />
 
         <p class="hint">
@@ -244,6 +260,10 @@
 
   @if (themesOpen()) {
     <app-theme-picker (closed)="themesOpen.set(false)" />
+  }
+
+  @if (sprintOpen(); as s) {
+    <app-sprint-dialog [initial]="s.number" (closed)="sprintOpen.set(null)" />
   }
 
   @if (exportOpen()) {
