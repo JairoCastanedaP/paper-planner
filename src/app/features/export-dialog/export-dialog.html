@@ -43,6 +43,13 @@
     </label>
   }
 
+  @if (hasSprints()) {
+    <label class="check">
+      <input type="checkbox" [ngModel]="withSprints()" (ngModelChange)="withSprints.set($event)" />
+      🏃 {{ format() === 'ics' ? tx('Incluir los sprints, sus hitos y vacaciones', 'Include sprints, their milestones and vacations') : tx('Agregar la columna del sprint', 'Add the sprint column') }}
+    </label>
+  }
+
   <p class="help">
     @if (effectiveRange() === 'all') {
       {{ tx('Cada actividad se exporta una vez con su regla de repetición, fecha de fin y días quitados, así que tu otro calendario las sigue repitiendo igual. Las muy importantes llevan su recordatorio.', 'Each activity is exported once with its repeat rule, end date and removed days, so your other calendar keeps repeating them the same way. Very important ones include their reminder.') }}

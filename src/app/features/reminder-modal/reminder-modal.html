@@ -1,10 +1,18 @@
-@if (reminders.due(); as due) {
-  @if (due.length) {
-    <div class="backdrop"></div>
-    <section class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="reminder-title">
-      <p class="bell" aria-hidden="true">⏰</p>
-      <h2 id="reminder-title">{{ due.length === 1 ? tx('Se acerca algo importante', 'Something important is coming up') : tx('Se acercan ' + due.length + ' actividades importantes', due.length + ' important activities are coming up') }}</h2>
+@let due = reminders.due();
+@let habitsDue = habits.due();
+@if (due.length || habitsDue.length) {
+  <div class="backdrop"></div>
+  <section class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="reminder-title">
+    <p class="bell" aria-hidden="true">{{ due.length ? '⏰' : '🔥' }}</p>
+    <h2 id="reminder-title">
+      @if (due.length) {
+        {{ due.length === 1 ? tx('Se acerca algo importante', 'Something important is coming up') : tx('Se acercan ' + due.length + ' actividades importantes', due.length + ' important activities are coming up') }}
+      } @else {
+        {{ tx('Tus hábitos de hoy', "Today's habits") }}
+      }
+    </h2>
 
+    @if (due.length) {
       <ul>
         @for (r of due; track r.occurrence.key) {
           <li [style.--cat]="color(r)">
@@ -24,6 +32,23 @@
       @if (due.length > 1) {
         <button type="button" class="all" (click)="reminders.dismissAll()">{{ tx('Marcar todas como vistas', 'Mark all as seen') }}</button>
       }
-    </section>
-  }
+    }
+
+    @if (habitsDue.length) {
+      <ul class="habits" [class.after]="due.length">
+        @for (r of habitsDue; track r.habit.id) {
+          @let text = habitText(r);
+          <li style="--cat: var(--red)">
+            <strong>{{ text.title }}</strong>
+            <span class="when">{{ text.body }}</span>
+            <span class="actions">
+              <button type="button" (click)="habits.dismiss(r.habit)">{{ tx('Hoy no', 'Not today') }}</button>
+              <button type="button" (click)="habits.snooze(r.habit, 30)">{{ tx('En 30 min', 'In 30 min') }}</button>
+              <button type="button" class="primary" (click)="habits.markDone(r.habit)">✅ {{ tx('Ya lo hice', 'Done') }}</button>
+            </span>
+          </li>
+        }
+      </ul>
+    }
+  </section>
 }

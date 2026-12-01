@@ -26,6 +26,77 @@ h2 {
   font-size: 0.82rem;
 }
 
+// Resumen del mes: lo transcurrido frente al avance de objetivos y hábitos.
+.summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 18px;
+  margin: 6px 0 2px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--line) 5%, transparent);
+  font-size: 0.78rem;
+}
+
+.metric {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+
+  .label {
+    font-weight: 700;
+  }
+
+  .bar {
+    width: 70px;
+    height: 8px;
+  }
+
+  .value {
+    font-weight: 700;
+  }
+
+  small {
+    color: var(--muted);
+  }
+}
+
+.metric .fill {
+  background: var(--done);
+}
+
+.metric .fill.time {
+  background: var(--muted);
+}
+
+.metric .fill.behind {
+  background: var(--red);
+}
+
+.pace {
+  margin-left: auto;
+  padding: 1px 8px;
+  border-radius: 999px;
+  font-weight: 700;
+  white-space: nowrap;
+
+  &.ahead,
+  &.on {
+    background: color-mix(in srgb, var(--done) 35%, transparent);
+  }
+
+  &.behind {
+    background: color-mix(in srgb, var(--red) 15%, transparent);
+    color: var(--red);
+  }
+
+  &.closed {
+    background: color-mix(in srgb, var(--line) 10%, transparent);
+    color: var(--muted);
+  }
+}
+
 // Los objetivos se acomodan por ancho (ver pack() en month-goals.ts) para llenar cada línea.
 .goals {
   display: flex;

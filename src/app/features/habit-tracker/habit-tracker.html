@@ -1,0 +1,45 @@
+@if (rows().length) {
+  <section class="tracker" aria-labelledby="habits-title">
+    <div class="head">
+      <h2 id="habits-title">🔥 {{ tx('Hábitos', 'Habits') }}</h2>
+      <button type="button" class="link" (click)="manage.emit()">{{ tx('Administrar', 'Manage') }}</button>
+    </div>
+    <div class="scroller">
+      <table>
+        <tbody>
+          @for (r of rows(); track r.habit.id) {
+            <tr>
+              <th scope="row">
+                <span class="name">
+                  <span aria-hidden="true">{{ r.habit.emoji }}</span>
+                  {{ r.habit.name }}
+                </span>
+                <span
+                  class="streak"
+                  [class.risk]="r.streak.atRisk && r.streak.current"
+                  [attr.title]="r.streak.atRisk && r.streak.current ? tx('Márcalo hoy para no perder la racha', 'Check it off today to keep your streak') : tx('Mejor racha: ', 'Best streak: ') + r.streak.best"
+                >🔥 {{ r.streak.current }}</span>
+              </th>
+              @for (d of r.days; track d.date) {
+                <td>
+                  <button
+                    type="button"
+                    class="box"
+                    [class]="'box ' + d.state"
+                    [disabled]="!d.canToggle"
+                    [attr.aria-pressed]="d.state === 'done'"
+                    [attr.aria-label]="label(r.habit, d)"
+                    [attr.title]="label(r.habit, d)"
+                    (click)="toggle(r.habit, d)"
+                  >
+                    <span class="n">{{ d.n }}</span>
+                  </button>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+}

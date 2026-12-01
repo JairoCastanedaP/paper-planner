@@ -39,7 +39,7 @@ service cloud.firestore {
       match /planner/{docId} {
         allow read, delete: if isOwner(uid) && docId == 'data';
         allow create, update: if isOwner(uid) && docId == 'data'
-          && incoming().keys().hasOnly(['version', 'demo', 'categories', 'events', 'highlights', 'goals', 'specialDays', 'sprints'])
+          && incoming().keys().hasOnly(['version', 'demo', 'categories', 'events', 'highlights', 'goals', 'specialDays', 'sprints', 'habits'])
           && incoming().version == 1
           && incoming().categories is list && incoming().categories.size() <= 100
           && incoming().events is list && incoming().events.size() <= 5000
@@ -47,6 +47,7 @@ service cloud.firestore {
           && incoming().highlights is map && incoming().highlights.size() <= 60000
           && (!('specialDays' in incoming()) || (incoming().specialDays is list && incoming().specialDays.size() <= 500))
           && (!('demo' in incoming()) || incoming().demo is bool)
+          && (!('habits' in incoming()) || (incoming().habits is list && incoming().habits.size() <= 100))
           && (!('sprints' in incoming()) || (incoming().sprints is map
             && incoming().sprints.keys().hasOnly(['settings', 'info', 'marks'])
             && incoming().sprints.settings is map

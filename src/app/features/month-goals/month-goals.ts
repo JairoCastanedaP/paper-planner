@@ -17,6 +17,7 @@ import { newId } from '../../core/ids';
 import { MonthGoal, Occurrence } from '../../core/models';
 import { PlannerStore, goalProgress } from '../../core/planner-store';
 import { lang, locale, tx } from '../../core/i18n';
+import { isDone, isScheduled } from '../../core/habits';
 
 interface GoalDraft {
   title: string;
@@ -84,6 +85,54 @@ export class MonthGoals {
       this.goals().length === 0 &&
       this.store.goals().some((g) => g.month === this.previousMonth()),
   );
+
+  /**
+   * Resumen del mes: cuánto del mes ha pasado frente a cuánto se ha avanzado en los objetivos
+   * (y en los hábitos, si hay). Un objetivo con meta cuenta su avance parcial (7/25 = 28 %).
+   */
+  protected readonly summary = computed(() => {
+    const month = this.month();
+    const today = todayKey();
+    const [y, m] = month.split('-').map(Number);
+    const daysInMonth = new Date(y, m, 0).getDate();
+    const current = today.slice(0, 7);
+    const status: 'past' | 'current' | 'future' = month < current ? 'past' : month > current ? 'future' : 'current';
+    const elapsedDays = status === 'past' ? daysInMonth : status === 'future' ? 0 : Number(today.slice(8));
+    const elapsed = Math.round((elapsedDays / daysInMonth) * 100);
+
+    const goals = this.goals();
+    const occurrences = this.occurrences();
+    const shares = goals.map((g) =>
+      g.done ? 1 : g.target ? Math.min(1, goalProgress(g, occurrences) / g.target) : 0,
+    );
+    const goalsPct = shares.length ? Math.round((shares.reduce((a, b) => a + b, 0) / shares.length) * 100) : null;
+    const doneCount = goals.filter((g) => g.done || (g.target && goalProgress(g, occurrences) >= g.target)).length;
+
+    // Hábitos: días cumplidos sobre los que tocaban, del 1 hasta hoy (o todo el mes si ya pasó).
+    const lastDay = `${month}-${pad(elapsedDays)}`;
+    let due = 0;
+    let kept = 0;
+    for (const h of this.store.habits()) {
+      for (let d = 1; d <= elapsedDays; d++) {
+        const date = `${month}-${pad(d)}`;
+        if (date > lastDay || !isScheduled(h, date)) continue;
+        due++;
+        if (isDone(h, date)) kept++;
+      }
+    }
+    const habitsPct = due ? Math.round((kept / due) * 100) : null;
+
+    // ¿Vamos al ritmo? Se compara el avance de los objetivos con lo transcurrido del mes.
+    const pace =
+      status !== 'current' || goalsPct === null
+        ? null
+        : goalsPct >= elapsed
+          ? 'ahead'
+          : goalsPct >= elapsed - 15
+            ? 'onTrack'
+            : 'behind';
+    return { status, elapsed, elapsedDays, daysInMonth, goalsPct, doneCount, total: goals.length, habitsPct, kept, due, pace };
+  });
 
   /** Total comprometido en el mes, separado por moneda. */
   protected readonly totals = computed(() => {

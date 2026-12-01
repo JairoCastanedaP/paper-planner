@@ -1,0 +1,98 @@
+<div class="backdrop" (click)="closed.emit()"></div>
+
+<section class="dialog" role="dialog" aria-modal="true" aria-labelledby="habit-title">
+  <header>
+    <h2 id="habit-title">🔥 {{ tx('Hábitos', 'Habits') }}</h2>
+    <button type="button" class="close" (click)="closed.emit()" [attr.aria-label]="tx('Cerrar', 'Close')">×</button>
+  </header>
+
+  @if (!editing()) {
+    @if (rows().length) {
+      <ul class="list">
+        @for (r of rows(); track r.habit.id) {
+          <li>
+            <button type="button" class="habit" (click)="edit(r.habit)">
+              <span class="emoji" aria-hidden="true">{{ r.habit.emoji }}</span>
+              <span class="text">
+                <strong>{{ r.habit.name }}</strong>
+                <small>
+                  {{ days(r.habit) }}
+                  @if (r.habit.reminder) {
+                    · ⏰ {{ r.habit.reminder }}
+                  }
+                </small>
+              </span>
+              <span class="streak" [class.risk]="r.streak.atRisk && r.streak.current">
+                🔥 {{ r.streak.current }}
+                <small>{{ tx('mejor', 'best') }} {{ r.streak.best }}</small>
+              </span>
+            </button>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="help">
+        {{ tx('Un hábito es algo que quieres hacer seguido: ir al gimnasio, leer, practicar inglés. Lo marcas cada día que lo cumples y la racha cuenta los días seguidos.', 'A habit is something you want to do regularly: going to the gym, reading, practicing English. Check it off each day you do it and the streak counts the days in a row.') }}
+      </p>
+    }
+    <button type="button" class="primary add" (click)="startNew()">+ {{ tx('Nuevo hábito', 'New habit') }}</button>
+
+    @if (permission() === 'denied') {
+      <p class="warning">
+        {{ tx('Las notificaciones están bloqueadas en este navegador. Los recordatorios saldrán solo dentro de la app; para recibirlas, permítelas en la configuración del sitio.', 'Notifications are blocked in this browser. Reminders will only show inside the app; to get them, allow notifications in the site settings.') }}
+      </p>
+    }
+  } @else {
+    <form class="form" (ngSubmit)="save()">
+      <label>
+        {{ tx('Nombre', 'Name') }}
+        <input name="name" [(ngModel)]="draft.name" required [placeholder]="tx('p. ej. Ir al gimnasio', 'e.g. Go to the gym')" />
+      </label>
+
+      <div class="emojis" role="radiogroup" aria-label="Emoji">
+        @for (e of emojis; track e) {
+          <button type="button" role="radio" [class.on]="draft.emoji === e" [attr.aria-checked]="draft.emoji === e" (click)="draft.emoji = e">{{ e }}</button>
+        }
+        <input name="emoji" class="emoji-input" maxlength="4" [(ngModel)]="draft.emoji" [attr.aria-label]="tx('Otro emoji', 'Other emoji')" />
+      </div>
+
+      <div class="field">
+        <span class="label">{{ tx('¿Qué días?', 'Which days?') }}</span>
+        <div class="weekdays" role="group">
+          @for (initial of initials(); track $index) {
+            <button type="button" [class.on]="draft.weekdays[$index]" [attr.aria-pressed]="draft.weekdays[$index]" [attr.aria-label]="dayNames()[$index]" (click)="toggleDay($index)">{{ initial }}</button>
+          }
+        </div>
+        <small>{{ tx('Los días que no marques no rompen la racha (p. ej. el gimnasio de lunes a viernes).', 'Days you leave unmarked do not break the streak (e.g. gym Monday to Friday).') }}</small>
+      </div>
+
+      <div class="row">
+        <label>
+          {{ tx('Recordarme a las (opcional)', 'Remind me at (optional)') }}
+          <input type="time" name="reminder" [(ngModel)]="draft.reminder" />
+        </label>
+        <label>
+          {{ tx('Desde', 'Since') }}
+          <input type="date" name="start" [(ngModel)]="draft.start" />
+        </label>
+      </div>
+      @if (draft.reminder) {
+        <p class="help">
+          {{ tx('A esa hora, si todavía no lo marcas, te aviso para que no pierdas la racha.', "At that time, if you haven't checked it off yet, I'll remind you so you don't lose the streak.") }}
+          @if (permission() === 'default') {
+            <button type="button" class="link" (click)="allowNotifications()">{{ tx('Permitir notificaciones', 'Allow notifications') }}</button>
+          }
+        </p>
+      }
+
+      <div class="buttons">
+        @if (draft.id) {
+          <button type="button" class="danger" (click)="remove()">{{ tx('Eliminar', 'Delete') }}</button>
+        }
+        <span class="spacer"></span>
+        <button type="button" (click)="editing.set(false)">{{ tx('Cancelar', 'Cancel') }}</button>
+        <button type="submit" class="primary" [disabled]="!draft.name.trim() || !draft.weekdays.includes(true)">{{ tx('Guardar', 'Save') }}</button>
+      </div>
+    </form>
+  }
+</section>

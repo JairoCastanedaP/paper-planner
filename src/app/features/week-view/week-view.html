@@ -1,0 +1,58 @@
+<div class="scroller">
+  <div class="week" role="grid" [attr.aria-label]="tx('Semana', 'Week')">
+    <div class="row head" role="row">
+      <span class="corner"></span>
+      @for (d of days(); track d.date) {
+        <button
+          type="button"
+          class="day-head"
+          role="columnheader"
+          [class.today]="d.isToday"
+          [class.sunday]="d.sunday || d.holiday"
+          [style.--sprint]="d.sprintColor"
+          [class.in-sprint]="d.sprintColor"
+          (click)="daySelected.emit(d.date)"
+          [attr.aria-label]="d.name + ' ' + d.number + (d.holiday ? ' · ' + d.holiday : '')"
+        >
+          <span class="name"><span class="long">{{ d.name }}</span><span class="short">{{ d.short }}</span></span>
+          <span class="num">{{ d.number }}</span>
+          @if (d.holiday) {
+            <span class="holiday" [attr.title]="d.holiday">{{ d.holiday }}</span>
+          }
+        </button>
+      }
+    </div>
+
+    @if (hasAllDay()) {
+      <div class="row all-day" role="row">
+        <span class="hour-label">{{ tx('Todo el día', 'All day') }}</span>
+        @for (d of days(); track d.date; let i = $index) {
+          <div class="cell" role="gridcell" [class.today]="i === todayIndex()" (click)="daySelected.emit(d.date)">
+            @for (o of d.allDay; track o.key) {
+              <app-event-chip [occurrence]="o" (highlightChange)="highlightChange.emit({ key: o.key, on: $event })" />
+            }
+          </div>
+        }
+      </div>
+    }
+
+    @for (h of hours(); track h.hour) {
+      <div class="row hour" role="row" [class.now]="h.isNow">
+        <span class="hour-label">{{ h.label }}</span>
+        @for (cell of h.cells; track $index; let i = $index) {
+          <div
+            class="cell"
+            role="gridcell"
+            [class.today]="i === todayIndex()"
+            [class.now]="h.isNow && i === todayIndex()"
+            (click)="daySelected.emit(days()[i].date)"
+          >
+            @for (o of cell; track o.key) {
+              <app-event-chip [occurrence]="o" (highlightChange)="highlightChange.emit({ key: o.key, on: $event })" />
+            }
+          </div>
+        }
+      </div>
+    }
+  </div>
+</div>

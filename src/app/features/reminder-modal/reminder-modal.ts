@@ -3,6 +3,7 @@ import { formatLong, formatTime, todayKey } from '../../core/dates';
 import { PlannerStore } from '../../core/planner-store';
 import { Reminder, ReminderService } from '../../core/reminders';
 import { tx } from '../../core/i18n';
+import { HabitReminderService, habitReminderText } from '../../core/habit-reminders';
 
 /** Ventana de aviso para las actividades "muy importantes" que se acercan. */
 @Component({
@@ -13,6 +14,8 @@ import { tx } from '../../core/i18n';
 export class ReminderModal {
   protected readonly tx = tx;
   protected readonly reminders = inject(ReminderService);
+  protected readonly habits = inject(HabitReminderService);
+  protected readonly habitText = habitReminderText;
   private readonly store = inject(PlannerStore);
 
   protected color(r: Reminder): string {

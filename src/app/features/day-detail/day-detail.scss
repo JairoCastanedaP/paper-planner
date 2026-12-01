@@ -202,3 +202,47 @@ li {
   gap: 6px;
   font-size: 0.88rem;
 }
+
+// Hábitos del día: casillas para marcarlos cumplidos.
+.habits {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin: 10px 0;
+  padding: 8px 10px;
+  border: 2px dashed var(--soft-line);
+  border-radius: 6px;
+
+  h4 {
+    margin: 0 0 2px;
+    font-family: var(--display);
+    font-size: 0.9rem;
+    text-transform: uppercase;
+  }
+}
+
+.habit {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+
+  input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--red);
+  }
+
+  span {
+    flex: 1;
+  }
+
+  small {
+    font-weight: 700;
+  }
+
+  &.done span {
+    text-decoration: line-through;
+    text-decoration-color: var(--muted);
+  }
+}

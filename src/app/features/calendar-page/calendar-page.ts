@@ -13,7 +13,7 @@ import { Router } from '@angular/router';
 import { hasCurrentConsent } from '../../core/account';
 import { AuthService } from '../../core/auth';
 import { fromKey, monthGrid, monthInText, monthKeyOf, months, toKey, todayKey, weekdayAndDay } from '../../core/dates';
-import { Lang, lang, setLang, tx } from '../../core/i18n';
+import { Lang, isEn, lang, setLang, tx } from '../../core/i18n';
 import { Occurrence } from '../../core/models';
 import { PlannerStore, goalProgress } from '../../core/planner-store';
 import { PreferencesService } from '../../core/preferences';
@@ -28,6 +28,9 @@ import { DayPanel } from '../day-panel/day-panel';
 import { DayView } from '../day-view/day-view';
 import { ExportDialog } from '../export-dialog/export-dialog';
 import { SprintDialog } from '../sprint-dialog/sprint-dialog';
+import { HabitDialog } from '../habit-dialog/habit-dialog';
+import { HabitTracker } from '../habit-tracker/habit-tracker';
+import { HabitReminderService } from '../../core/habit-reminders';
 import { FilterBar } from '../filter-bar/filter-bar';
 import { MonthGoals } from '../month-goals/month-goals';
 import { HighlightChange, MonthGrid } from '../month-grid/month-grid';
@@ -37,8 +40,9 @@ import { ThemePicker } from '../theme-picker/theme-picker';
 import { TourOverlay } from '../tour-overlay/tour-overlay';
 import { UndoToast } from '../undo-toast/undo-toast';
 import { YearView } from '../year-view/year-view';
+import { WeekView, weekDays } from '../week-view/week-view';
 
-type View = 'month' | 'year' | 'day';
+type View = 'month' | 'year' | 'week' | 'day';
 
 @Component({
   selector: 'app-calendar-page',
@@ -46,10 +50,13 @@ type View = 'month' | 'year' | 'day';
     MonthGrid,
     ExportDialog,
     SprintDialog,
+    HabitDialog,
+    HabitTracker,
     MonthGoals,
     DayPanel,
     DayView,
     YearView,
+    WeekView,
     FilterBar,
     ThemePicker,
     ReminderModal,
@@ -100,6 +107,24 @@ export class CalendarPage {
   protected readonly needsConsent = signal(false);
   protected readonly categoriesOpen = signal(false);
   protected readonly exportOpen = signal(false);
+  protected readonly habitsOpen = signal(false);
+
+  /** Imprime (o guarda en PDF) el mes como hoja de papel. Desde otra vista, pasa al mes. */
+  protected printMonth(): void {
+    if (this.view() !== 'month') {
+      if (this.view() === 'day' || this.view() === 'week') {
+        const d = fromKey(this.day());
+        this.year.set(d.getFullYear());
+        this.month.set(d.getMonth());
+      }
+      this.view.set('month');
+    }
+    this.menuOpen.set(false);
+    this.selectedDate.set(null);
+    // Se deja pintar el mes antes de abrir la ventana de impresión.
+    setTimeout(() => window.print(), 400);
+  }
+  private readonly habitReminders = inject(HabitReminderService);
   /** Ventana de sprints abierta (con el sprint a mostrar; null = el de hoy). */
   protected readonly sprintOpen = signal<{ number: number | null } | null>(null);
 
@@ -124,7 +149,7 @@ export class CalendarPage {
   protected readonly monthKey = computed(() => monthKeyOf(this.year(), this.month()));
   /** Mes que se ofrece exportar: el visible (en la vista de día, el de ese día). */
   protected readonly exportMonth = computed(() =>
-    this.view() === 'day' ? this.day().slice(0, 7) : this.monthKey(),
+    this.view() === 'day' || this.view() === 'week' ? this.day().slice(0, 7) : this.monthKey(),
   );
 
   protected readonly kicker = computed(() => {
@@ -137,7 +162,25 @@ export class CalendarPage {
         const d = fromKey(this.day());
         return `${months()[d.getMonth()]} ${d.getFullYear()} · ${tx('Vista del día', 'Day view')}`;
       }
+      case 'week': {
+        const d = fromKey(this.day());
+        return `${months()[d.getMonth()]} ${d.getFullYear()} · ${tx('Vista semanal', 'Week view')}`;
+      }
     }
+  });
+
+  /** '16 – 22 nov' / 'Nov 16 – 22' (o '29 nov – 5 dic' si la semana cambia de mes). */
+  private readonly weekTitle = computed(() => {
+    const days = weekDays(this.day());
+    const a = fromKey(days[0]);
+    const b = fromKey(days[6]);
+    const mon = (d: Date) => (isEn() ? months()[d.getMonth()].slice(0, 3) : months()[d.getMonth()].slice(0, 3).toLowerCase());
+    if (a.getMonth() === b.getMonth()) {
+      return isEn() ? `${mon(a)} ${a.getDate()} – ${b.getDate()}` : `${a.getDate()} – ${b.getDate()} ${mon(a)}`;
+    }
+    return isEn()
+      ? `${mon(a)} ${a.getDate()} – ${mon(b)} ${b.getDate()}`
+      : `${a.getDate()} ${mon(a)} – ${b.getDate()} ${mon(b)}`;
   });
 
   /** Textos más largos posibles de cada vista: reservan el ancho del título. */
@@ -152,6 +195,11 @@ export class CalendarPage {
           kicker: `${tx('Septiembre', 'September')} ${fromKey(this.day()).getFullYear()} · ${tx('Vista del día', 'Day view')}`,
           title: tx('Miércoles 30', 'Wednesday 30'),
         };
+      case 'week':
+        return {
+          kicker: `${tx('Septiembre', 'September')} ${fromKey(this.day()).getFullYear()} · ${tx('Vista semanal', 'Week view')}`,
+          title: tx('28 sep – 4 oct', 'Sep 28 – Oct 4'),
+        };
     }
   });
 
@@ -163,11 +211,16 @@ export class CalendarPage {
         return String(this.year());
       case 'day':
         return weekdayAndDay(this.day());
+      case 'week':
+        return this.weekTitle();
     }
   });
 
   protected readonly periodName = computed(() =>
-    tx({ month: 'mes', year: 'año', day: 'día' }[this.view()], { month: 'month', year: 'year', day: 'day' }[this.view()]),
+    tx(
+      { month: 'mes', year: 'año', week: 'semana', day: 'día' }[this.view()],
+      { month: 'month', year: 'year', week: 'week', day: 'day' }[this.view()],
+    ),
   );
 
   protected readonly weeks = computed(() => monthGrid(this.year(), this.month()));
@@ -215,6 +268,10 @@ export class CalendarPage {
         found = this.store.occurrencesOn(this.day()).filter(pass);
         where = tx('este día', 'this day');
         break;
+      case 'week':
+        found = weekDays(this.day()).flatMap((d) => this.store.occurrencesOn(d).filter(pass));
+        where = tx('esta semana', 'this week');
+        break;
       case 'year': {
         found = [];
         const year = this.year();
@@ -244,7 +301,8 @@ export class CalendarPage {
     // Temas con ambientación por mes: se aplica la del mes que se está viendo (no en la vista anual).
     effect(() => {
       const view = this.view();
-      const month = view === 'month' ? this.month() : view === 'day' ? fromKey(this.day()).getMonth() : null;
+      const month =
+        view === 'month' ? this.month() : view === 'day' || view === 'week' ? fromKey(this.day()).getMonth() : null;
       this.theme.ambienceMonth.set(month);
     });
     destroyRef.onDestroy(() => this.theme.ambienceMonth.set(null));
@@ -291,8 +349,8 @@ export class CalendarPage {
   }
 
   protected setView(view: View): void {
-    if (view === 'day' && this.view() !== 'day') {
-      // Al entrar a la vista de día: hoy si está en el mes visible, si no el día 1.
+    if ((view === 'day' || view === 'week') && this.view() !== 'day' && this.view() !== 'week') {
+      // Al entrar a la vista de día o de semana: hoy si está en el mes visible, si no el día 1.
       const today = todayKey();
       this.day.set(today.startsWith(this.monthKey()) ? today : `${this.monthKey()}-01`);
     }
@@ -307,6 +365,14 @@ export class CalendarPage {
       case 'day': {
         const d = fromKey(this.day());
         this.openDayView(toKey(new Date(d.getFullYear(), d.getMonth(), d.getDate() + delta)));
+        return;
+      }
+      case 'week': {
+        const d = fromKey(this.day());
+        const next = new Date(d.getFullYear(), d.getMonth(), d.getDate() + delta * 7);
+        this.day.set(toKey(next));
+        this.year.set(next.getFullYear());
+        this.month.set(next.getMonth());
         return;
       }
       case 'month': {
@@ -391,6 +457,8 @@ export class CalendarPage {
       this.categoriesOpen() ||
       this.exportOpen() ||
       this.sprintOpen() ||
+      this.habitsOpen() ||
+      this.habitReminders.due().length ||
       this.searchOpen() ||
       this.tour.step() ||
       this.reminders.due().length;

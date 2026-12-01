@@ -70,6 +70,7 @@
       <div class="tools">
         <div class="segmented" role="tablist" [attr.aria-label]="tx('Vista', 'View')" data-tour="views">
           <button type="button" role="tab" [attr.aria-selected]="view() === 'day'" [class.active]="view() === 'day'" (click)="setView('day')">{{ tx('Día', 'Day') }}</button>
+          <button type="button" role="tab" [attr.aria-selected]="view() === 'week'" [class.active]="view() === 'week'" (click)="setView('week')">{{ tx('Semana', 'Week') }}</button>
           <button type="button" role="tab" [attr.aria-selected]="view() === 'month'" [class.active]="view() === 'month'" (click)="setView('month')">{{ tx('Mes', 'Month') }}</button>
           <button type="button" role="tab" [attr.aria-selected]="view() === 'year'" [class.active]="view() === 'year'" (click)="setView('year')">{{ tx('Año', 'Year') }}</button>
         </div>
@@ -92,6 +93,8 @@
               <button type="button" role="menuitem" (click)="categoriesOpen.set(true)">🏷 {{ tx('Categorías', 'Categories') }}</button>
               <button type="button" role="menuitem" (click)="themesOpen.set(true)">🎨 {{ tx('Temas', 'Themes') }}</button>
               <button type="button" role="menuitem" (click)="exportOpen.set(true)">📤 {{ tx('Exportar', 'Export') }}</button>
+              <button type="button" role="menuitem" (click)="printMonth()">🖨 {{ tx('Imprimir / guardar PDF', 'Print / save PDF') }}</button>
+              <button type="button" role="menuitem" (click)="habitsOpen.set(true)">🔥 {{ tx('Hábitos', 'Habits') }}</button>
               <button
                 type="button"
                 role="menuitemcheckbox"
@@ -209,6 +212,8 @@
           (sprintSelected)="sprintOpen.set({ number: $event })"
         />
 
+        <app-habit-tracker [month]="monthKey()" [today]="today()" (manage)="habitsOpen.set(true)" />
+
         <p class="hint">
           🖍 {{ tx('Pasa el dedo, el lápiz o el mouse de lado a lado sobre una actividad para resaltarla (repite el trazo para borrarla). Toca un día para ver sus notas completas o agregar actividades.', 'Swipe your finger, pen or mouse across an activity to highlight it (repeat the stroke to erase it). Tap a day to see all its notes or add activities.') }}
         </p>
@@ -231,6 +236,25 @@
 
         <p class="hint">
           {{ tx('🎯 objetivos · ⭐ muy importantes · 👑 cumpleaños · 💸 compromisos económicos. Toca el nombre de un mes para abrirlo o un día para ver su detalle.', '🎯 goals · ⭐ very important · 👑 birthdays · 💸 payments. Tap a month name to open it or a day to see its details.') }}
+        </p>
+      }
+      @case ('week') {
+        <app-filter-bar
+          class="filters"
+          data-tour="filter"
+          [selected]="filter()"
+          [summary]="filterSummary()"
+          (selectedChange)="filter.set($event)"
+        />
+        <app-week-view
+          [date]="day()"
+          [today]="today()"
+          [filter]="filter()"
+          (daySelected)="selectedDate.set($event)"
+          (highlightChange)="onHighlight($event)"
+        />
+        <p class="hint">
+          {{ tx('Toca un día o una hora para ver el detalle o agregar actividades. Las actividades sin hora van en "Todo el día".', 'Tap a day or an hour to see the details or add activities. Activities without a time go in "All day".') }}
         </p>
       }
       @case ('day') {
@@ -264,6 +288,10 @@
 
   @if (sprintOpen(); as s) {
     <app-sprint-dialog [initial]="s.number" (closed)="sprintOpen.set(null)" />
+  }
+
+  @if (habitsOpen()) {
+    <app-habit-dialog (closed)="habitsOpen.set(false)" />
   }
 
   @if (exportOpen()) {

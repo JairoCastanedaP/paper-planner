@@ -2,7 +2,7 @@ import { Component, computed, inject, input, output, signal } from '@angular/cor
 import { FormsModule } from '@angular/forms';
 import { monthInText, pad } from '../../core/dates';
 import { tx } from '../../core/i18n';
-import { daysBetween, downloadText, toCsv, toIcs } from '../../core/export';
+import { daysBetween, downloadText, sprintIcsLines, toCsv, toIcs } from '../../core/export';
 import { Occurrence } from '../../core/models';
 import { PlannerStore } from '../../core/planner-store';
 
@@ -29,6 +29,9 @@ export class ExportDialog {
   protected readonly format = signal<Format>('ics');
   protected readonly range = signal<Range>('month');
   protected readonly onlyFiltered = signal(true);
+  /** Incluir los sprints (y sus hitos, vacaciones…) si el usuario los maneja. */
+  protected readonly withSprints = signal(true);
+  protected readonly hasSprints = computed(() => !!this.store.sprints());
 
   protected readonly monthName = computed(() => {
     const [y, m] = this.month().split('-').map(Number);
@@ -52,12 +55,20 @@ export class ExportDialog {
     return (categoryId: string) => !ids.length || ids.includes(categoryId);
   });
 
+  /** Días que cubre la exportación. "Todas": de un año atrás a un año adelante (para los sprints). */
+  private period(): [string, string] {
+    const range = this.effectiveRange();
+    const [y, m] = this.month().split('-').map(Number);
+    if (range === 'month') return [`${y}-${pad(m)}-01`, `${y}-${pad(m)}-${pad(new Date(y, m, 0).getDate())}`];
+    if (range === 'year') return [`${y}-01-01`, `${y}-12-31`];
+    const now = new Date();
+    return [`${now.getFullYear() - 1}-01-01`, `${now.getFullYear() + 1}-12-31`];
+  }
+
   private readonly occurrences = computed<Occurrence[]>(() => {
     const range = this.effectiveRange();
     if (range === 'all') return [];
-    const [y, m] = this.month().split('-').map(Number);
-    const from = range === 'month' ? `${y}-${pad(m)}-01` : `${y}-01-01`;
-    const to = range === 'month' ? `${y}-${pad(m)}-${pad(new Date(y, m, 0).getDate())}` : `${y}-12-31`;
+    const [from, to] = this.period();
     const ok = this.categoryOk();
     return daysBetween(from, to).flatMap((date) => this.store.occurrencesOn(date).filter((o) => ok(o.event.categoryId)));
   });
@@ -81,11 +92,14 @@ export class ExportDialog {
     const categories = this.store.categoryMap();
     const suffix = range === 'month' ? this.month() : range === 'year' ? this.yearName() : 'todo';
     const name = `paper-planner-${suffix}`;
+    const sprints = this.withSprints() ? this.store.sprints() : null;
     if (this.format() === 'csv') {
-      downloadText(toCsv(this.occurrences(), categories), `${name}.csv`, 'text/csv;charset=utf-8');
+      downloadText(toCsv(this.occurrences(), categories, sprints), `${name}.csv`, 'text/csv;charset=utf-8');
     } else {
       const source = range === 'all' ? { series: this.series() } : { occurrences: this.occurrences() };
-      downloadText(toIcs(source, categories), `${name}.ics`, 'text/calendar;charset=utf-8');
+      const [from, to] = this.period();
+      const extra = sprints ? sprintIcsLines(sprints, from, to) : [];
+      downloadText(toIcs(source, categories, extra), `${name}.ics`, 'text/calendar;charset=utf-8');
     }
     this.closed.emit();
   }

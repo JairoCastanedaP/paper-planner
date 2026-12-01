@@ -20,7 +20,9 @@
                 [class.sun]="$first"
                 [class.holiday]="d.holiday"
                 [class.today]="d.date === today()"
-                [attr.title]="d.holiday ?? null"
+                [class.in-sprint]="d.sprint"
+                [style.--sprint]="d.sprint?.color"
+                [attr.title]="(d.holiday ?? '') + (d.sprint ? (d.holiday ? ' · ' : '') + 'Sprint ' + d.sprint.number : '') || null"
                 [attr.aria-label]="d.date + (d.holiday ? ', festivo: ' + d.holiday : '')"
                 (click)="daySelected.emit(d.date)"
               >

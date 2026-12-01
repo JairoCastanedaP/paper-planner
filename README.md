@@ -8,6 +8,9 @@ el lápiz de la tablet o el mouse.
 
 - **Vista mensual** de domingo a sábado, con el día de hoy marcado.
   Al bajar, el encabezado (mes, búsqueda, vistas y filtro) y la fila de días quedan fijos arriba.
+- **Vista semanal** (Día · **Semana** · Mes · Año): los 7 días en columnas con fila de "todo el día" y horario de
+  6 am a 10 pm (se amplía si hay actividades fuera de ese rango), hoy resaltado, la hora actual marcada, festivos
+  y la franja de color del sprint. En pantallas angostas la semana se desplaza de lado.
 - **Vista del día**: agenda por horas, actividades de todo el día y el detalle completo; se navega día a día.
 - **Imagen de fondo por día**: se reduce automáticamente (~50–150 KB) y se ve en el mes, el panel y la vista del día.
 - **Días conmemorativos**: 🎃 Halloween, 🕯️ Día de las Velitas, 🎄 Nochebuena, 💐 Día de la Madre, entre otros,
@@ -28,6 +31,9 @@ el lápiz de la tablet o el mouse.
   Cada objetivo tiene su casilla: al marcarlo queda pintado con **resaltador verde**.
   Un clic en el nombre abre el **editor del objetivo** (nombre, meta, qué cuenta y detalle);
   el detalle aparece como nota al pasar el cursor.
+- **Resumen del mes** (en "Notas del mes"): porcentaje del mes transcurrido (día X de N), avance de los objetivos
+  (los que tienen meta cuentan su avance parcial), cumplimiento de hábitos y si vas adelantado, al ritmo o
+  atrasado. En los meses pasados muestra cómo cerró.
 - **Mover objetivos de mes**: al editar un objetivo, "Mover a: ← mes anterior · mes siguiente →" u otro mes;
   y en el mes actual o en meses pasados, "Pasar pendientes a <mes siguiente>" lleva de una vez los que no se
   cumplieron (los ya cumplidos se quedan). Se puede deshacer.
@@ -43,11 +49,22 @@ el lápiz de la tablet o el mouse.
 - **Frase del día**: 103 frases (Séneca, Marco Aurelio, Cervantes, Thoreau…), una distinta cada día; un toque la muestra completa.
 - **Exportar** (menú ☰ → Exportar): a **.ics** para Google Calendar, Outlook o el celular (con repeticiones,
   fecha de fin y recordatorios) o a **Excel (.csv)**; el mes, el año o todas, con el filtro de categorías.
+- **Hábitos con racha** (menú ☰ → 🔥 Hábitos): cada hábito con su emoji, los días de la semana en que toca (los
+  demás no rompen la racha) y una hora de recordatorio opcional. Debajo del mes, una hoja de seguimiento con una
+  casilla por día y la racha actual (🔥 en rojo si hoy toca y aún no se marca); también se marcan en el detalle
+  del día. A la hora elegida, si no está marcado, avisa "No pierdas tu racha de N días" dentro de la app y con
+  notificación del sistema (si se permite). Funciona con la app abierta o en segundo plano; con la app cerrada
+  del todo haría falta un servidor de notificaciones push.
 - **Sprints** (menú ☰ → 🏃 Sprints, se activan y desactivan con el interruptor): se configuran con la duración
   y un sprint conocido (número y día de inicio) y se calculan todos los demás. En el mes cada sprint queda
   **encerrado con un contorno de color** (los colores se turnan para que dos sprints seguidos no se confundan)
   y su etiqueta abre la ficha del sprint: notas, color propio e **hitos, vacaciones, cierres de Q y salidas a
   producción** (con fecha o rango), que también se ven en los días. La vista del día muestra "Sprint 65 · día 10/14".
+  En la vista anual cada día lleva la franja del color de su sprint y los hitos aparecen en las notas del mes;
+  al exportar se incluyen (en .ics como actividades de varios días; en Excel, una columna "Sprint").
+- **Imprimir / guardar PDF** (menú ☰): el mes como hoja de papel en horizontal, sin botones ni menús, con la
+  frase, las notas del mes, la cuadrícula con sus colores (marcador, festivos, sprints) y los hábitos, en una
+  sola hoja carta o A4. Desde la ventana de impresión se elige la impresora o "Guardar como PDF".
 - **Español e inglés** (menú ☰ → Idioma, o ES | EN en las páginas sin sesión): cambia al instante toda la
   interfaz, fechas, festivos, frases del día y correos de Firebase. Se guarda por dispositivo; por defecto
   español. Los documentos legales quedan en español (versión vinculante) con un aviso en inglés.

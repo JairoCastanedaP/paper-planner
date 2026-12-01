@@ -83,6 +83,23 @@ export interface PlannerData {
   specialDays?: SpecialDay[];
   /** Sprints de trabajo (opcional: solo si el usuario decide manejarlos). */
   sprints?: SprintData;
+  /** Hábitos con racha (gimnasio, leer, inglés…). */
+  habits?: Habit[];
+}
+
+/** Un hábito que se marca día a día; su racha son los días seguidos cumplidos. */
+export interface Habit {
+  id: string;
+  name: string;
+  emoji: string;
+  /** Días de la semana en que toca (0 = domingo). Los demás no rompen la racha. */
+  weekdays: number[];
+  /** Hora del recordatorio para no perder la racha ('17:00'); sin ella, no avisa. */
+  reminder?: string;
+  /** Desde cuándo se lleva (YYYY-MM-DD). */
+  start: string;
+  /** Días cumplidos (YYYY-MM-DD). */
+  done: string[];
 }
 
 /**

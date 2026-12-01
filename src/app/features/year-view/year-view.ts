@@ -4,6 +4,7 @@ import { locale, tx } from '../../core/i18n';
 import { holidayOn } from '../../core/holidays';
 import { Occurrence } from '../../core/models';
 import { PlannerStore, goalProgress } from '../../core/planner-store';
+import { markEmoji, sprintOn } from '../../core/sprints';
 
 interface MiniDay {
   date: string;
@@ -13,6 +14,8 @@ interface MiniDay {
   /** Colores de las categorías del día (máximo 3 puntos). */
   dots: string[];
   important: boolean;
+  /** Sprint del día (con los sprints visibles): su color va como franja debajo del número. */
+  sprint?: { number: number; color: string };
 }
 
 interface Note {
@@ -87,6 +90,16 @@ export class YearView {
     );
 
     const notes: Note[] = [];
+    const sprints = this.store.sprints();
+    const sprintsOn = !!sprints?.settings.enabled;
+    if (sprintsOn) {
+      for (const week of weeks) {
+        for (const d of week) {
+          const s = d.inMonth ? sprintOn(sprints!, d.date) : null;
+          if (s) d.sprint = { number: s.number, color: s.color };
+        }
+      }
+    }
 
     if (filter.length) {
       const done = shown.filter((o) => o.highlighted).length;
@@ -106,6 +119,15 @@ export class YearView {
     const day = (o: Occurrence) => Number(o.date.slice(8));
     for (const o of shown.filter((o) => o.event.important)) {
       notes.push({ icon: '⭐', text: `${day(o)} · ${o.event.title}`, color: colors.get(o.event.categoryId)?.color });
+    }
+    // Hitos, vacaciones, cierres de Q… de los sprints que caen en este mes.
+    if (sprintsOn) {
+      for (const mark of sprints!.marks.filter((m) => m.date.startsWith(key) || (m.end && m.date < key && m.end >= key))) {
+        const sprint = sprintOn(sprints!, mark.date);
+        const from = mark.date.startsWith(key) ? Number(mark.date.slice(8)) : 1;
+        const until = mark.end ? `–${mark.end.startsWith(key) ? Number(mark.end.slice(8)) : '…'}` : '';
+        notes.push({ icon: markEmoji(mark.kind), text: `${from}${until} · ${mark.text}`, color: sprint?.color });
+      }
     }
     for (const o of shown.filter((o) => o.event.categoryId === 'birthday')) {
       notes.push({ icon: '👑', text: `${day(o)} · ${o.event.title}` });

@@ -5,7 +5,7 @@ import { tx } from './i18n';
 import { newId } from './ids';
 import { createEmptyData } from './categories';
 import { Commemoration, builtInCommemorationsOn } from './commemorations';
-import { Category, MonthGoal, Occurrence, PlannerData, PlannerEvent, SpecialDay, SprintInfo, SprintMark, SprintSettings } from './models';
+import { Category, Habit, MonthGoal, Occurrence, PlannerData, PlannerEvent, SpecialDay, SprintInfo, SprintMark, SprintSettings } from './models';
 import { CloudPlannerStorage, LocalPlannerStorage } from './planner-storage';
 import { createDemoData } from './demo-data';
 import { ThemeService } from './themes';
@@ -76,6 +76,9 @@ export class PlannerStore {
   /** Se están viendo los datos de ejemplo. */
   /** Sprints de trabajo (null si nunca se configuraron). */
   readonly sprints = computed(() => this.state().sprints ?? null);
+  /** Hábitos con racha. */
+  readonly habits = computed(() => this.state().habits ?? []);
+
   /** Los sprints se dibujan en el calendario. */
   readonly sprintsVisible = computed(() => !!this.state().sprints?.settings.enabled);
 
@@ -423,6 +426,32 @@ export class PlannerStore {
       (s) => ({ ...s, specialDays: (s.specialDays ?? []).filter((d) => d.id !== id) }),
       tx(`Se eliminó "${name}"`, `"${name}" was deleted`),
     );
+  }
+
+  // ── Hábitos ──────────────────────────────────────────────
+
+  saveHabit(habit: Habit): void {
+    this.commit((s) => ({ ...s, habits: upsert(s.habits ?? [], habit) }));
+  }
+
+  deleteHabit(id: string): void {
+    const name = this.habits().find((h) => h.id === id)?.name ?? '';
+    this.commit(
+      (s) => ({ ...s, habits: (s.habits ?? []).filter((h) => h.id !== id) }),
+      tx(`Se eliminó el hábito "${name}"`, `The habit "${name}" was deleted`),
+    );
+  }
+
+  /** Marca o desmarca el hábito como cumplido ese día. */
+  toggleHabit(id: string, date: string): void {
+    this.commit((s) => ({
+      ...s,
+      habits: (s.habits ?? []).map((h) =>
+        h.id !== id
+          ? h
+          : { ...h, done: h.done.includes(date) ? h.done.filter((d) => d !== date) : [...h.done, date].sort() },
+      ),
+    }));
   }
 
   // ── Sprints ──────────────────────────────────────────────
