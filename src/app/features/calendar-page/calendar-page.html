@@ -70,6 +70,7 @@
       <div class="tools">
         <div class="segmented" role="tablist" [attr.aria-label]="tx('Vista', 'View')" data-tour="views">
           <button type="button" role="tab" [attr.aria-selected]="view() === 'day'" [class.active]="view() === 'day'" (click)="setView('day')">{{ tx('Día', 'Day') }}</button>
+          <button type="button" role="tab" [attr.aria-selected]="view() === 'week'" [class.active]="view() === 'week'" (click)="setView('week')">{{ tx('Semana', 'Week') }}</button>
           <button type="button" role="tab" [attr.aria-selected]="view() === 'month'" [class.active]="view() === 'month'" (click)="setView('month')">{{ tx('Mes', 'Month') }}</button>
           <button type="button" role="tab" [attr.aria-selected]="view() === 'year'" [class.active]="view() === 'year'" (click)="setView('year')">{{ tx('Año', 'Year') }}</button>
         </div>
@@ -231,6 +232,25 @@
 
         <p class="hint">
           {{ tx('🎯 objetivos · ⭐ muy importantes · 👑 cumpleaños · 💸 compromisos económicos. Toca el nombre de un mes para abrirlo o un día para ver su detalle.', '🎯 goals · ⭐ very important · 👑 birthdays · 💸 payments. Tap a month name to open it or a day to see its details.') }}
+        </p>
+      }
+      @case ('week') {
+        <app-filter-bar
+          class="filters"
+          data-tour="filter"
+          [selected]="filter()"
+          [summary]="filterSummary()"
+          (selectedChange)="filter.set($event)"
+        />
+        <app-week-view
+          [date]="day()"
+          [today]="today()"
+          [filter]="filter()"
+          (daySelected)="selectedDate.set($event)"
+          (highlightChange)="onHighlight($event)"
+        />
+        <p class="hint">
+          {{ tx('Toca un día o una hora para ver el detalle o agregar actividades. Las actividades sin hora van en "Todo el día".', 'Tap a day or an hour to see the details or add activities. Activities without a time go in "All day".') }}
         </p>
       }
       @case ('day') {

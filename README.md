@@ -8,6 +8,9 @@ el lápiz de la tablet o el mouse.
 
 - **Vista mensual** de domingo a sábado, con el día de hoy marcado.
   Al bajar, el encabezado (mes, búsqueda, vistas y filtro) y la fila de días quedan fijos arriba.
+- **Vista semanal** (Día · **Semana** · Mes · Año): los 7 días en columnas con fila de "todo el día" y horario de
+  6 am a 10 pm (se amplía si hay actividades fuera de ese rango), hoy resaltado, la hora actual marcada, festivos
+  y la franja de color del sprint. En pantallas angostas la semana se desplaza de lado.
 - **Vista del día**: agenda por horas, actividades de todo el día y el detalle completo; se navega día a día.
 - **Imagen de fondo por día**: se reduce automáticamente (~50–150 KB) y se ve en el mes, el panel y la vista del día.
 - **Días conmemorativos**: 🎃 Halloween, 🕯️ Día de las Velitas, 🎄 Nochebuena, 💐 Día de la Madre, entre otros,
