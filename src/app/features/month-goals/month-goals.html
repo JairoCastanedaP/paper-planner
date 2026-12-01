@@ -19,6 +19,45 @@
     }
   </div>
 
+  @let s = summary();
+  @if (s.status !== 'future' && (s.goalsPct !== null || s.habitsPct !== null)) {
+    <div class="summary" role="group" [attr.aria-label]="tx('Resumen del mes', 'Month summary')">
+      @if (s.status === 'current') {
+        <div class="metric">
+          <span class="label">🗓 {{ tx('Mes', 'Month') }}</span>
+          <span class="bar"><span class="fill time" [style.width.%]="s.elapsed"></span></span>
+          <span class="value">{{ s.elapsed }}%</span>
+          <small>{{ tx('día ' + s.elapsedDays + ' de ' + s.daysInMonth, 'day ' + s.elapsedDays + ' of ' + s.daysInMonth) }}</small>
+        </div>
+      }
+      @if (s.goalsPct !== null) {
+        <div class="metric">
+          <span class="label">🎯 {{ tx('Objetivos', 'Goals') }}</span>
+          <span class="bar"><span class="fill" [class.behind]="s.pace === 'behind'" [style.width.%]="s.goalsPct"></span></span>
+          <span class="value">{{ s.goalsPct }}%</span>
+          <small>{{ tx(s.doneCount + ' de ' + s.total + ' cumplidos', s.doneCount + ' of ' + s.total + ' done') }}</small>
+        </div>
+      }
+      @if (s.habitsPct !== null) {
+        <div class="metric">
+          <span class="label">🔥 {{ tx('Hábitos', 'Habits') }}</span>
+          <span class="bar"><span class="fill habit" [style.width.%]="s.habitsPct"></span></span>
+          <span class="value">{{ s.habitsPct }}%</span>
+          <small>{{ tx(s.kept + ' de ' + s.due + ' días', s.kept + ' of ' + s.due + ' days') }}</small>
+        </div>
+      }
+      @if (s.status === 'past') {
+        <span class="pace closed">{{ tx('Mes cerrado', 'Month closed') }}</span>
+      } @else if (s.pace === 'ahead') {
+        <span class="pace ahead">{{ tx('🚀 Vas adelantado', '🚀 Ahead of pace') }}</span>
+      } @else if (s.pace === 'onTrack') {
+        <span class="pace on">{{ tx('👍 Vas al ritmo', '👍 On pace') }}</span>
+      } @else if (s.pace === 'behind') {
+        <span class="pace behind">{{ tx('⏳ Vas atrasado', '⏳ Behind pace') }}</span>
+      }
+    </div>
+  }
+
   @if (goals().length) {
     <ul class="goals" #list>
       @for (goal of goals(); track goal.id) {

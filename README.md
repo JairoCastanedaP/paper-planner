@@ -31,6 +31,9 @@ el lápiz de la tablet o el mouse.
   Cada objetivo tiene su casilla: al marcarlo queda pintado con **resaltador verde**.
   Un clic en el nombre abre el **editor del objetivo** (nombre, meta, qué cuenta y detalle);
   el detalle aparece como nota al pasar el cursor.
+- **Resumen del mes** (en "Notas del mes"): porcentaje del mes transcurrido (día X de N), avance de los objetivos
+  (los que tienen meta cuentan su avance parcial), cumplimiento de hábitos y si vas adelantado, al ritmo o
+  atrasado. En los meses pasados muestra cómo cerró.
 - **Mover objetivos de mes**: al editar un objetivo, "Mover a: ← mes anterior · mes siguiente →" u otro mes;
   y en el mes actual o en meses pasados, "Pasar pendientes a <mes siguiente>" lleva de una vez los que no se
   cumplieron (los ya cumplidos se quedan). Se puede deshacer.
