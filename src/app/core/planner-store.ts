@@ -320,6 +320,24 @@ export class PlannerStore {
    * Pasa objetivos a otro mes (lo que no se alcanzó a cumplir, o algo que se adelanta).
    * Conservan su detalle y su meta; el contador vuelve a contar con las actividades del mes nuevo.
    */
+  /**
+   * Duplica un objetivo en otro mes (p. ej. "Ir al gimnasio" cada mes), sin cumplir
+   * y con su detalle y su meta. Se puede deshacer.
+   */
+  copyGoalTo(id: string, toMonth: string): void {
+    const goal = this.goals().find((g) => g.id === id);
+    if (!goal) return;
+    const copy: MonthGoal = { ...goal, id: newId(), month: toMonth, done: false };
+    const where = tx(
+      `${monthInText(Number(toMonth.slice(5)) - 1)} de ${toMonth.slice(0, 4)}`,
+      `${monthInText(Number(toMonth.slice(5)) - 1)} ${toMonth.slice(0, 4)}`,
+    );
+    this.commit(
+      (s) => ({ ...s, goals: [...s.goals, copy] }),
+      tx(`Se copió "${goal.title}" a ${where}`, `"${goal.title}" was copied to ${where}`),
+    );
+  }
+
   moveGoals(ids: string[], toMonth: string): void {
     if (!ids.length) return;
     const moving = new Set(ids);

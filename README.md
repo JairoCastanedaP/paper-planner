@@ -31,6 +31,8 @@ el lápiz de la tablet o el mouse.
 - **Mover objetivos de mes**: al editar un objetivo, "Mover a: ← mes anterior · mes siguiente →" u otro mes;
   y en el mes actual o en meses pasados, "Pasar pendientes a <mes siguiente>" lleva de una vez los que no se
   cumplieron (los ya cumplidos se quedan). Se puede deshacer.
+- **Copiar objetivos a otro mes** (p. ej. "Ir al gimnasio" cada mes): al editar un objetivo, "Copiar a: ⧉ <mes siguiente>"
+  u otro mes. La copia llega sin cumplir y con su detalle y su meta; si ese mes ya lo tiene, no se duplica.
 - **Categorías propias**: crear, renombrar, cambiar color o icono y eliminar (sus actividades pasan a otra
   categoría). Un color elegido a mano se mantiene aunque cambies de tema.
 - **Deshacer**: al eliminar una actividad, un objetivo o una categoría aparece el aviso "Deshacer" durante 8 segundos.
