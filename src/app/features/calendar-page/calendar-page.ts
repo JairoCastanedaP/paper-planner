@@ -108,6 +108,22 @@ export class CalendarPage {
   protected readonly categoriesOpen = signal(false);
   protected readonly exportOpen = signal(false);
   protected readonly habitsOpen = signal(false);
+
+  /** Imprime (o guarda en PDF) el mes como hoja de papel. Desde otra vista, pasa al mes. */
+  protected printMonth(): void {
+    if (this.view() !== 'month') {
+      if (this.view() === 'day' || this.view() === 'week') {
+        const d = fromKey(this.day());
+        this.year.set(d.getFullYear());
+        this.month.set(d.getMonth());
+      }
+      this.view.set('month');
+    }
+    this.menuOpen.set(false);
+    this.selectedDate.set(null);
+    // Se deja pintar el mes antes de abrir la ventana de impresión.
+    setTimeout(() => window.print(), 400);
+  }
   private readonly habitReminders = inject(HabitReminderService);
   /** Ventana de sprints abierta (con el sprint a mostrar; null = el de hoy). */
   protected readonly sprintOpen = signal<{ number: number | null } | null>(null);

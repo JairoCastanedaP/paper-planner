@@ -148,3 +148,77 @@ textarea {
     animation: none !important;
   }
 }
+
+// ── Impresión: el mes como hoja de papel (☰ → Imprimir / PDF) ─────────────
+// Se imprime en horizontal y sin nada interactivo: título, frase, notas del mes, la
+// cuadrícula y los hábitos, con sus colores (marcador, festivos, sprints).
+@media print {
+  @page {
+    size: landscape;
+    margin: 8mm;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  // Todo lo que es para usar la app, no para leer la hoja.
+  app-update-banner,
+  app-undo-toast,
+  app-reminder-modal,
+  app-tour-overlay,
+  app-day-panel,
+  app-filter-bar,
+  .side-decor,
+  .nav,
+  .tools,
+  .goal-strip,
+  .hint,
+  .demo-banner,
+  .storage-alert,
+  app-month-goals .actions,
+  app-month-goals .goal-editor,
+  app-month-goals .icon-btn,
+  app-month-goals .tip,
+  app-habit-tracker .link,
+  .sprint-tag:hover {
+    display: none !important;
+  }
+
+  // Escala al 90 %: el mes con sus notas y hábitos cabe en una hoja (carta o A4).
+  .page {
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    zoom: 0.9;
+  }
+
+  .sticky {
+    position: static !important;
+    box-shadow: none !important;
+  }
+
+  // El encabezado de los días no queda fijo en papel.
+  app-month-grid .head {
+    position: static !important;
+  }
+
+  // Las semanas reparten el alto de la hoja.
+  app-month-grid .cell {
+    min-height: calc(96mm / var(--weeks, 5)) !important;
+    break-inside: avoid;
+  }
+
+  app-month-grid .grid,
+  app-month-goals,
+  app-habit-tracker {
+    break-inside: avoid;
+  }
+
+  .month-head {
+    margin-bottom: 4px !important;
+  }
+}
