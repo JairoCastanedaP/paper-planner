@@ -7,6 +7,11 @@
     @if (!editor()) {
       <span class="actions">
         <button type="button" class="link" (click)="startAdding()">+ {{ tx('Objetivo', 'Goal') }}</button>
+        @if (canMovePending()) {
+          <button type="button" class="link" (click)="movePending()" [attr.title]="tx('Los que no se alcanzaron a cumplir siguen el mes que viene', 'The ones you did not get to carry over to next month')">
+            {{ tx('Pasar pendientes a ', 'Move pending to ') + monthName(nextMonth()) }} →
+          </button>
+        }
         @if (canCopyPrevious()) {
           <button type="button" class="link" (click)="copyPrevious()">{{ tx('Copiar los del mes anterior', 'Copy last month\'s') }}</button>
         }
@@ -98,6 +103,22 @@
           [placeholder]="tx('Pasos, entregables, enlaces… se ve al pasar el cursor por el objetivo.', 'Steps, deliverables, links… shown when you hover over the goal.')"
         ></textarea>
       </label>
+
+      @if (e.mode === 'edit') {
+        <div class="move" role="group" [attr.aria-label]="tx('Mover a otro mes', 'Move to another month')">
+          <span>{{ tx('Mover a:', 'Move to:') }}</span>
+          <button type="button" (click)="moveEditing(previousMonth())">← {{ monthName(previousMonth()) }}</button>
+          <button type="button" (click)="moveEditing(nextMonth())">{{ monthName(nextMonth()) }} →</button>
+          <input
+            type="month"
+            name="moveTarget"
+            [(ngModel)]="moveTarget"
+            (change)="moveEditing(moveTarget)"
+            [attr.aria-label]="tx('Otro mes', 'Another month')"
+            [title]="tx('Otro mes', 'Another month')"
+          />
+        </div>
+      }
 
       <div class="editor-actions">
         <button type="button" (click)="editor.set(null)">{{ tx('Cancelar', 'Cancel') }}</button>

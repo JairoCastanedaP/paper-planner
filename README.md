@@ -28,6 +28,9 @@ el lápiz de la tablet o el mouse.
   Cada objetivo tiene su casilla: al marcarlo queda pintado con **resaltador verde**.
   Un clic en el nombre abre el **editor del objetivo** (nombre, meta, qué cuenta y detalle);
   el detalle aparece como nota al pasar el cursor.
+- **Mover objetivos de mes**: al editar un objetivo, "Mover a: ← mes anterior · mes siguiente →" u otro mes;
+  y en el mes actual o en meses pasados, "Pasar pendientes a <mes siguiente>" lleva de una vez los que no se
+  cumplieron (los ya cumplidos se quedan). Se puede deshacer.
 - **Categorías propias**: crear, renombrar, cambiar color o icono y eliminar (sus actividades pasan a otra
   categoría). Un color elegido a mano se mantiene aunque cambies de tema.
 - **Deshacer**: al eliminar una actividad, un objetivo o una categoría aparece el aviso "Deshacer" durante 8 segundos.
