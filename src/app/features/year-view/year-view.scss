@@ -80,6 +80,11 @@
     color: var(--red);
   }
 
+  // Franja del color del sprint al pie de cada día.
+  &.in-sprint {
+    box-shadow: inset 0 -3px 0 var(--sprint);
+  }
+
   &.today .num {
     display: grid;
     width: 1.5em;

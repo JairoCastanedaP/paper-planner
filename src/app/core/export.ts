@@ -1,6 +1,7 @@
 import { fromKey, toKey, weekdays } from './dates';
 import { tx } from './i18n';
-import { Category, Occurrence, PlannerEvent } from './models';
+import { Category, Occurrence, PlannerEvent, SprintData } from './models';
+import { markEmoji, markKindName, sprintByNumber, sprintNumberOn, sprintOn } from './sprints';
 import { describeRecurrence, occursOn } from './recurrence';
 
 /** Días (YYYY-MM-DD) entre dos fechas, ambas incluidas. */
@@ -20,11 +21,13 @@ export function daysBetween(from: string, to: string): string[] {
  * Tabla con una fila por actividad y día, con BOM UTF-8 para que Excel respete las tildes.
  * En español usa ";" y coma decimal (Excel en español); en inglés, "," y punto decimal.
  */
-export function toCsv(occurrences: Occurrence[], categories: Map<string, Category>): string {
+export function toCsv(occurrences: Occurrence[], categories: Map<string, Category>, sprints?: SprintData | null): string {
   const header = tx(
     'Fecha;Día;Hora;Actividad;Categoría;Importante;Resaltada;Valor;Moneda;Repetición;Notas',
     'Date;Day;Time;Activity;Category;Important;Highlighted;Amount;Currency;Repeats;Notes',
   ).split(';');
+  // Con sprints: columna con el sprint de cada día.
+  if (sprints) header.push('Sprint');
   const yes = tx('Sí', 'Yes');
   const no = 'No';
   const rows = occurrences.map(({ event: ev, date, highlighted }) => [
@@ -39,6 +42,7 @@ export function toCsv(occurrences: Occurrence[], categories: Map<string, Categor
     ev.amount ? (ev.currency ?? '') : '',
     describeRecurrence(ev),
     ev.notes ?? '',
+    ...(sprints ? [String(sprintOn(sprints, date)?.number ?? '')] : []),
   ]);
   const sep = tx(';', ',');
   const cell = (v: string) => (/[;,"\n\r]/.test(v) ? `"${v.replace(/"/g, '""')}"` : v);
@@ -166,6 +170,41 @@ function eventLines(ev: PlannerEvent, date: string, uid: string, stamp: string, 
 }
 
 /**
+ * Sprints y sus marcas (hitos, vacaciones…) que tocan el periodo [from, to], como actividades
+ * de varios días para el .ics: "Sprint 65" del primer al último día, con sus notas.
+ */
+export function sprintIcsLines(data: SprintData, from: string, to: string): string[] {
+  const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
+  const lines: string[] = [];
+  const allDay = (uid: string, start: string, end: string, summary: string, description?: string) => {
+    const next = fromKey(end);
+    next.setDate(next.getDate() + 1);
+    lines.push(
+      'BEGIN:VEVENT',
+      `UID:${uid}`,
+      `DTSTAMP:${stamp}`,
+      `DTSTART;VALUE=DATE:${compact(start)}`,
+      `DTEND;VALUE=DATE:${compact(toKey(next))}`,
+      `SUMMARY:${icsText(summary)}`,
+      'TRANSP:TRANSPARENT',
+    );
+    if (description) lines.push(`DESCRIPTION:${icsText(description)}`);
+    lines.push('CATEGORIES:Sprint', 'END:VEVENT');
+  };
+  const first = sprintNumberOn(data.settings, from) ?? 1;
+  const last = sprintNumberOn(data.settings, to) ?? 0;
+  for (let n = first; n <= last; n++) {
+    const sprint = sprintByNumber(data, n);
+    const notes = data.info.find((i) => i.number === n)?.notes;
+    allDay(`sprint-${n}@paper-planner`, sprint.start, sprint.end, `🏃 Sprint ${n}`, notes);
+  }
+  for (const m of data.marks.filter((m) => m.date <= to && (m.end ?? m.date) >= from)) {
+    allDay(`mark-${m.id}@paper-planner`, m.date, m.end ?? m.date, `${markEmoji(m.kind)} ${m.text}`, markKindName(m.kind));
+  }
+  return lines;
+}
+
+/**
  * Archivo para Google Calendar, Outlook o el calendario del celular.
  * - `series`: cada actividad una sola vez, con su regla de repetición, fecha de fin y días quitados.
  * - `occurrences`: solo los días del periodo elegido, cada uno como actividad suelta.
@@ -173,6 +212,7 @@ function eventLines(ev: PlannerEvent, date: string, uid: string, stamp: string, 
 export function toIcs(
   source: { series: PlannerEvent[] } | { occurrences: Occurrence[] },
   categories: Map<string, Category>,
+  extra: string[] = [],
 ): string {
   const stamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
   const body: string[] = [];
@@ -194,6 +234,7 @@ export function toIcs(
       'CALSCALE:GREGORIAN',
       'X-WR-CALNAME:Paper Planner',
       ...body,
+      ...extra,
       'END:VCALENDAR',
     ]
       .map(fold)

@@ -60,6 +60,8 @@ el lápiz de la tablet o el mouse.
   **encerrado con un contorno de color** (los colores se turnan para que dos sprints seguidos no se confundan)
   y su etiqueta abre la ficha del sprint: notas, color propio e **hitos, vacaciones, cierres de Q y salidas a
   producción** (con fecha o rango), que también se ven en los días. La vista del día muestra "Sprint 65 · día 10/14".
+  En la vista anual cada día lleva la franja del color de su sprint y los hitos aparecen en las notas del mes;
+  al exportar se incluyen (en .ics como actividades de varios días; en Excel, una columna "Sprint").
 - **Español e inglés** (menú ☰ → Idioma, o ES | EN en las páginas sin sesión): cambia al instante toda la
   interfaz, fechas, festivos, frases del día y correos de Firebase. Se guarda por dispositivo; por defecto
   español. Los documentos legales quedan en español (versión vinculante) con un aviso en inglés.
