@@ -275,6 +275,29 @@ h2 {
   }
 }
 
+// Mover el objetivo a otro mes (lo que no se alcanzó, o algo que se adelanta).
+.move {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+
+  button {
+    padding: 3px 10px;
+    font-size: 0.82rem;
+    text-transform: capitalize;
+  }
+
+  input {
+    width: auto;
+    padding: 3px 6px;
+    font-size: 0.82rem;
+  }
+}
+
 .editor-actions {
   display: flex;
   justify-content: flex-end;

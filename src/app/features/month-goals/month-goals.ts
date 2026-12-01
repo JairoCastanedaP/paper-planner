@@ -12,7 +12,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { pad } from '../../core/dates';
+import { monthInText, pad, todayKey } from '../../core/dates';
 import { newId } from '../../core/ids';
 import { MonthGoal, Occurrence } from '../../core/models';
 import { PlannerStore, goalProgress } from '../../core/planner-store';
@@ -56,6 +56,28 @@ export class MonthGoals {
     const d = new Date(y, m - 2, 1);
     return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
   });
+
+  protected readonly nextMonth = computed(() => {
+    const [y, m] = this.month().split('-').map(Number);
+    const d = new Date(y, m, 1);
+    return `${d.getFullYear()}-${pad(d.getMonth() + 1)}`;
+  });
+
+  /** 'noviembre' / 'November' para un mes YYYY-MM. */
+  protected monthName(key: string): string {
+    return monthInText(Number(key.slice(5)) - 1);
+  }
+
+  /** Objetivos sin cumplir de este mes. */
+  protected readonly pending = computed(() => this.goals().filter((g) => !g.done));
+
+  /** Ofrecer pasar los pendientes al mes siguiente: solo en el mes actual o en meses pasados. */
+  protected readonly canMovePending = computed(
+    () => this.pending().length > 0 && this.month() <= todayKey().slice(0, 7),
+  );
+
+  /** Mes elegido en "Otro mes…" del editor. */
+  protected moveTarget = '';
 
   protected readonly canCopyPrevious = computed(
     () =>
@@ -189,6 +211,23 @@ export class MonthGoals {
     // Sin confirmación: el aviso inferior permite deshacer.
     if (this.isEditing(goal)) this.editor.set(null);
     this.store.deleteGoal(goal.id);
+  }
+
+  /** Guarda lo que se esté editando y pasa el objetivo a otro mes. */
+  protected moveEditing(toMonth: string): void {
+    const goal = this.editingGoal();
+    if (!goal || !toMonth || toMonth === this.month()) return;
+    this.save();
+    this.store.moveGoals([goal.id], toMonth);
+    this.moveTarget = '';
+  }
+
+  /** Pasa todos los objetivos sin cumplir al mes siguiente. */
+  protected movePending(): void {
+    this.store.moveGoals(
+      this.pending().map((g) => g.id),
+      this.nextMonth(),
+    );
   }
 
   protected copyPrevious(): void {

@@ -1,5 +1,6 @@
 import { Injectable, computed, effect, inject, signal, untracked } from '@angular/core';
 import { AuthService } from './auth';
+import { monthInText } from './dates';
 import { tx } from './i18n';
 import { newId } from './ids';
 import { createEmptyData } from './categories';
@@ -308,6 +309,25 @@ export class PlannerStore {
       .filter((g) => g.month === fromMonth)
       .map((g) => ({ ...g, id: newId(), month: toMonth, done: false }));
     this.commit((s) => ({ ...s, goals: [...s.goals, ...copies] }));
+  }
+
+  /**
+   * Pasa objetivos a otro mes (lo que no se alcanzó a cumplir, o algo que se adelanta).
+   * Conservan su detalle y su meta; el contador vuelve a contar con las actividades del mes nuevo.
+   */
+  moveGoals(ids: string[], toMonth: string): void {
+    if (!ids.length) return;
+    const moving = new Set(ids);
+    const first = this.goals().find((g) => moving.has(g.id))?.title ?? '';
+    const month = monthInText(Number(toMonth.slice(5)) - 1);
+    const year = toMonth.slice(0, 4);
+    const where = tx(`${month} de ${year}`, `${month} ${year}`);
+    this.commit(
+      (s) => ({ ...s, goals: s.goals.map((g) => (moving.has(g.id) ? { ...g, month: toMonth } : g)) }),
+      ids.length === 1
+        ? tx(`"${first}" pasó a ${where}`, `"${first}" moved to ${where}`)
+        : tx(`${ids.length} objetivos pasaron a ${where}`, `${ids.length} goals moved to ${where}`),
+    );
   }
 
   // ── Categorías ───────────────────────────────────────────
