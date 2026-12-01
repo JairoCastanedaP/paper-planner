@@ -118,6 +118,26 @@
             [title]="tx('Otro mes', 'Another month')"
           />
         </div>
+        <div class="move" role="group" [attr.aria-label]="tx('Copiar a otro mes', 'Copy to another month')">
+          <span>{{ tx('Copiar a:', 'Copy to:') }}</span>
+          <button
+            type="button"
+            (click)="copyEditing(nextMonth())"
+            [disabled]="alreadyIn(nextMonth())"
+            [title]="alreadyIn(nextMonth()) ? tx('Ese mes ya lo tiene', 'That month already has it') : ''"
+          >⧉ {{ monthName(nextMonth()) }}</button>
+          <input
+            type="month"
+            name="copyTarget"
+            [(ngModel)]="copyTarget"
+            (change)="copyEditing(copyTarget)"
+            [attr.aria-label]="tx('Copiar a otro mes', 'Copy to another month')"
+            [title]="tx('Otro mes', 'Another month')"
+          />
+          @if (alreadyIn(nextMonth())) {
+            <small>{{ tx('Ya está en ', 'Already in ') + monthName(nextMonth()) }} ✓</small>
+          }
+        </div>
       }
 
       <div class="editor-actions">

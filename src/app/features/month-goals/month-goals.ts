@@ -222,6 +222,24 @@ export class MonthGoals {
     this.moveTarget = '';
   }
 
+  /** Mes elegido en "Copiar a otro mes…" del editor. */
+  protected copyTarget = '';
+
+  /** ¿Ese mes ya tiene un objetivo con el mismo nombre? (para no duplicarlo dos veces). */
+  protected alreadyIn(month: string): boolean {
+    const title = this.editingGoal()?.title.trim().toLowerCase();
+    return !!title && this.store.goals().some((g) => g.month === month && g.title.trim().toLowerCase() === title);
+  }
+
+  /** Guarda lo que se esté editando y deja una copia del objetivo en otro mes. */
+  protected copyEditing(toMonth: string): void {
+    const goal = this.editingGoal();
+    this.copyTarget = '';
+    if (!goal || !toMonth || toMonth === this.month() || this.alreadyIn(toMonth)) return;
+    this.save();
+    this.store.copyGoalTo(goal.id, toMonth);
+  }
+
   /** Pasa todos los objetivos sin cumplir al mes siguiente. */
   protected movePending(): void {
     this.store.moveGoals(
