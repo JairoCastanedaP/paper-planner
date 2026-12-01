@@ -28,6 +28,9 @@ import { DayPanel } from '../day-panel/day-panel';
 import { DayView } from '../day-view/day-view';
 import { ExportDialog } from '../export-dialog/export-dialog';
 import { SprintDialog } from '../sprint-dialog/sprint-dialog';
+import { HabitDialog } from '../habit-dialog/habit-dialog';
+import { HabitTracker } from '../habit-tracker/habit-tracker';
+import { HabitReminderService } from '../../core/habit-reminders';
 import { FilterBar } from '../filter-bar/filter-bar';
 import { MonthGoals } from '../month-goals/month-goals';
 import { HighlightChange, MonthGrid } from '../month-grid/month-grid';
@@ -47,6 +50,8 @@ type View = 'month' | 'year' | 'week' | 'day';
     MonthGrid,
     ExportDialog,
     SprintDialog,
+    HabitDialog,
+    HabitTracker,
     MonthGoals,
     DayPanel,
     DayView,
@@ -102,6 +107,8 @@ export class CalendarPage {
   protected readonly needsConsent = signal(false);
   protected readonly categoriesOpen = signal(false);
   protected readonly exportOpen = signal(false);
+  protected readonly habitsOpen = signal(false);
+  private readonly habitReminders = inject(HabitReminderService);
   /** Ventana de sprints abierta (con el sprint a mostrar; null = el de hoy). */
   protected readonly sprintOpen = signal<{ number: number | null } | null>(null);
 
@@ -434,6 +441,8 @@ export class CalendarPage {
       this.categoriesOpen() ||
       this.exportOpen() ||
       this.sprintOpen() ||
+      this.habitsOpen() ||
+      this.habitReminders.due().length ||
       this.searchOpen() ||
       this.tour.step() ||
       this.reminders.due().length;

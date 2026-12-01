@@ -93,6 +93,7 @@
               <button type="button" role="menuitem" (click)="categoriesOpen.set(true)">🏷 {{ tx('Categorías', 'Categories') }}</button>
               <button type="button" role="menuitem" (click)="themesOpen.set(true)">🎨 {{ tx('Temas', 'Themes') }}</button>
               <button type="button" role="menuitem" (click)="exportOpen.set(true)">📤 {{ tx('Exportar', 'Export') }}</button>
+              <button type="button" role="menuitem" (click)="habitsOpen.set(true)">🔥 {{ tx('Hábitos', 'Habits') }}</button>
               <button
                 type="button"
                 role="menuitemcheckbox"
@@ -210,6 +211,8 @@
           (sprintSelected)="sprintOpen.set({ number: $event })"
         />
 
+        <app-habit-tracker [month]="monthKey()" [today]="today()" (manage)="habitsOpen.set(true)" />
+
         <p class="hint">
           🖍 {{ tx('Pasa el dedo, el lápiz o el mouse de lado a lado sobre una actividad para resaltarla (repite el trazo para borrarla). Toca un día para ver sus notas completas o agregar actividades.', 'Swipe your finger, pen or mouse across an activity to highlight it (repeat the stroke to erase it). Tap a day to see all its notes or add activities.') }}
         </p>
@@ -284,6 +287,10 @@
 
   @if (sprintOpen(); as s) {
     <app-sprint-dialog [initial]="s.number" (closed)="sprintOpen.set(null)" />
+  }
+
+  @if (habitsOpen()) {
+    <app-habit-dialog (closed)="habitsOpen.set(false)" />
   }
 
   @if (exportOpen()) {

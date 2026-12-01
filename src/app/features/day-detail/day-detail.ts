@@ -8,6 +8,8 @@ import { describeRecurrence } from '../../core/recurrence';
 import { EventChip } from '../event-chip/event-chip';
 import { EventForm } from '../event-form/event-form';
 import { tx } from '../../core/i18n';
+import { isDone, isScheduled, streakOf } from '../../core/habits';
+import { todayKey } from '../../core/dates';
 
 type Mode = { kind: 'list' } | { kind: 'new' } | { kind: 'edit'; event: PlannerEvent };
 
@@ -28,6 +30,21 @@ export class DayDetail {
   private readonly store = inject(PlannerStore);
 
   protected readonly occurrences = computed(() => this.store.occurrencesOn(this.date()));
+
+  /** Hábitos que tocan ese día (o que se marcaron), con su racha. */
+  protected readonly habits = computed(() => {
+    const date = this.date();
+    return this.store
+      .habits()
+      .filter((h) => isScheduled(h, date) || isDone(h, date))
+      .map((habit) => ({ habit, done: isDone(habit, date), streak: streakOf(habit, todayKey()).current }));
+  });
+  /** Solo se marcan hábitos de hoy o de días pasados. */
+  protected readonly canMarkHabits = computed(() => this.date() <= todayKey());
+
+  protected toggleHabit(id: string): void {
+    this.store.toggleHabit(id, this.date());
+  }
   protected readonly image = computed(() => this.store.dayImage(this.date()));
   protected readonly specialDays = computed(() => this.store.customSpecialDaysOn(this.date()));
   protected readonly mode = signal<Mode>({ kind: 'list' });

@@ -46,6 +46,12 @@ el lápiz de la tablet o el mouse.
 - **Frase del día**: 103 frases (Séneca, Marco Aurelio, Cervantes, Thoreau…), una distinta cada día; un toque la muestra completa.
 - **Exportar** (menú ☰ → Exportar): a **.ics** para Google Calendar, Outlook o el celular (con repeticiones,
   fecha de fin y recordatorios) o a **Excel (.csv)**; el mes, el año o todas, con el filtro de categorías.
+- **Hábitos con racha** (menú ☰ → 🔥 Hábitos): cada hábito con su emoji, los días de la semana en que toca (los
+  demás no rompen la racha) y una hora de recordatorio opcional. Debajo del mes, una hoja de seguimiento con una
+  casilla por día y la racha actual (🔥 en rojo si hoy toca y aún no se marca); también se marcan en el detalle
+  del día. A la hora elegida, si no está marcado, avisa "No pierdas tu racha de N días" dentro de la app y con
+  notificación del sistema (si se permite). Funciona con la app abierta o en segundo plano; con la app cerrada
+  del todo haría falta un servidor de notificaciones push.
 - **Sprints** (menú ☰ → 🏃 Sprints, se activan y desactivan con el interruptor): se configuran con la duración
   y un sprint conocido (número y día de inicio) y se calculan todos los demás. En el mes cada sprint queda
   **encerrado con un contorno de color** (los colores se turnan para que dos sprints seguidos no se confundan)

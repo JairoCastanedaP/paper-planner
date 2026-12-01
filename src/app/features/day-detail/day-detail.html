@@ -35,6 +35,21 @@
       }
     </ul>
 
+    @if (habits().length) {
+      <section class="habits">
+        <h4>🔥 {{ tx('Hábitos', 'Habits') }}</h4>
+        @for (h of habits(); track h.habit.id) {
+          <label class="habit" [class.done]="h.done">
+            <input type="checkbox" [checked]="h.done" [disabled]="!canMarkHabits()" (change)="toggleHabit(h.habit.id)" />
+            <span>{{ h.habit.emoji }} {{ h.habit.name }}</span>
+            @if (h.streak) {
+              <small>🔥 {{ h.streak }}</small>
+            }
+          </label>
+        }
+      </section>
+    }
+
     <button type="button" class="primary add" (click)="mode.set({ kind: 'new' })">+ {{ tx('Agregar actividad', 'Add activity') }}</button>
 
     <details class="customize">

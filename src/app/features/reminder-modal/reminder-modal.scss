@@ -108,3 +108,10 @@ strong {
     transform: rotate(15deg);
   }
 }
+
+// Recordatorios de hábitos (debajo de las actividades importantes, si hay ambas).
+.habits.after {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 2px dashed var(--soft-line);
+}

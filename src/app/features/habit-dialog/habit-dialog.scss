@@ -1,0 +1,219 @@
+.backdrop {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  background: rgb(0 0 0 / 40%);
+}
+
+.dialog {
+  position: fixed;
+  z-index: 21;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  overflow-y: auto;
+  width: min(500px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  flex-direction: column;
+  gap: 12px;
+  padding: 18px;
+  border: 2px solid var(--line);
+  border-radius: 10px;
+  background: var(--paper);
+  transform: translate(-50%, -50%);
+}
+
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+h2 {
+  margin: 0;
+  color: var(--red);
+  font-family: var(--display);
+  font-size: 1.3rem;
+  text-transform: uppercase;
+}
+
+.close {
+  padding: 0 6px;
+  border: 0;
+  background: none;
+  font-size: 1.8rem;
+  line-height: 1;
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.habit {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 10px;
+  border: 2px solid var(--soft-line);
+  border-radius: 8px;
+  background: var(--card);
+  text-align: left;
+
+  .emoji {
+    font-size: 1.6rem;
+  }
+
+  .text {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+
+    small {
+      color: var(--muted);
+      font-weight: 400;
+    }
+  }
+}
+
+.streak {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-family: var(--display);
+  font-size: 1.2rem;
+
+  small {
+    color: var(--muted);
+    font-family: var(--ui);
+    font-size: 0.7rem;
+  }
+
+  // Hoy toca y aún no está hecho: la racha está en riesgo.
+  &.risk {
+    color: var(--red);
+  }
+}
+
+.add {
+  align-self: flex-start;
+}
+
+.help,
+.warning {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.warning {
+  padding: 8px 10px;
+  border-left: 4px solid var(--red);
+  border-radius: 4px;
+  background: var(--sunday);
+  color: var(--ink);
+}
+
+.form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+label,
+.field {
+  display: flex;
+  min-width: 0;
+  flex: 1;
+  flex-direction: column;
+  gap: 4px;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+
+  small {
+    font-weight: 400;
+  }
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.emojis {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+
+  button {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 2px solid transparent;
+    border-radius: 8px;
+    background: var(--card);
+    font-size: 1.2rem;
+
+    &.on {
+      border-color: var(--line);
+    }
+  }
+}
+
+.emoji-input {
+  width: 56px;
+  text-align: center;
+}
+
+.weekdays {
+  display: flex;
+  gap: 6px;
+
+  button {
+    width: 36px;
+    height: 36px;
+    padding: 0;
+    border: 2px solid var(--line);
+    border-radius: 50%;
+    background: var(--card);
+    font-weight: 700;
+
+    &.on {
+      background: var(--line);
+      color: var(--on-line);
+    }
+  }
+}
+
+.buttons {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.spacer {
+  flex: 1;
+}
+
+button.danger {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--red);
+  font-weight: 600;
+}
